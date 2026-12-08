@@ -1,0 +1,19 @@
+{
+  "name": "望月式 次世代交通救助マニュアル",
+  "short_name": "望月式救助",
+  "description": "次世代自動車（HV・PHEV・EV・FCEV）電源遮断および車両構造マニュアル",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f9",
+  "theme_color": "#0f2c59",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
