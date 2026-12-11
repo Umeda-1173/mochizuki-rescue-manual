@@ -10,694 +10,410 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="望月式救助">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
   <style>
     :root {
       --bg: #f4f6f9;
       --card: #ffffff;
       --sub-bg: #eef2f6;
       --navy: #0f2c59;
-      --navy-light: #1d4ed8;
-      --text: #1a1a1c;
+      --navy-accent: #1d4ed8;
+      --text: #111827;
       --muted: #4b5563;
       --border: #cbd5e1;
       --border-strong: #94a3b8;
       --red: #b91c1c;
       --red-bg: #fef2f2;
-      --red-border: #f87171;
+      --amber: #b45309;
       --amber-bg: #fffbeb;
-      --amber-border: #d97706;
-      --amber-text: #92400e;
       --green: #15803d;
-      --green-bg: #dcfce7;
-      --diagram-bg: #f8fafc;
       --car-fill: #e2e8f0;
       --car-stroke: #334155;
       --base-size: 16px;
     }
-    html.font-large {
-      --base-size: 18.5px;
-    }
+    html.font-large { --base-size: 18.5px; }
     body.dark {
-      --bg: #12161f;
-      --card: #1b2230;
-      --sub-bg: #242e40;
+      --bg: #111622;
+      --card: #1b2232;
+      --sub-bg: #252f44;
       --navy: #1e3a8a;
-      --navy-light: #60a5fa;
+      --navy-accent: #60a5fa;
       --text: #f3f4f6;
       --muted: #cbd5e1;
       --border: #334155;
       --border-strong: #64748b;
       --red: #ef4444;
-      --red-bg: #2c1519;
-      --red-border: #dc2626;
+      --red-bg: #2c1619;
+      --amber: #f59e0b;
       --amber-bg: #2b2111;
-      --amber-border: #f59e0b;
-      --amber-text: #fde68a;
       --green: #22c55e;
-      --green-bg: #132e1e;
-      --diagram-bg: #151b26;
       --car-fill: #2a3446;
       --car-stroke: #94a3b8;
     }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-    html {
-      font-size: var(--base-size);
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { font-size: var(--base-size); }
     body {
       background: var(--bg);
       color: var(--text);
       font-family: "BIZ UDPGothic", "Meiryo", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
-      line-height: 1.6;
+      line-height: 1.5;
       overscroll-behavior-y: none;
     }
-    button, input, textarea, summary, a {
-      touch-action: manipulation;
-      font-family: inherit;
-    }
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg);
-    }
+    button, input, summary, a { touch-action: manipulation; font-family: inherit; }
+    .container { max-width: 640px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+    .hidden { display: none !important; }
 
-    /* 官公庁風ヘッダー */
+    /* ヘッダー */
     .gov-topstrip {
       background: #091b38;
       color: #e2e8f0;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       padding: 4px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .offline-pill {
-      padding: 1px 7px;
-      border-radius: 3px;
-      background: #334155;
-      color: #f8fafc;
-      font-weight: 700;
-      font-size: 0.68rem;
-    }
-    .offline-pill.ready {
-      background: #15803d;
-      color: #ffffff;
-    }
+    .offline-pill { padding: 1px 7px; border-radius: 3px; background: #334155; color: #fff; font-weight: 700; font-size: 0.68rem; }
+    .offline-pill.ready { background: #15803d; }
+
     .site-header {
       background: var(--navy);
-      color: #ffffff;
-      padding: 12px;
+      color: #fff;
+      padding: 11px 12px;
       border-bottom: 4px solid #b91c1c;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
-    .title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
+    .title-group { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; }
     .crest {
-      width: 38px;
-      height: 38px;
-      background: #ffffff;
-      border-radius: 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      border: 2px solid #b91c1c;
+      width: 36px; height: 36px; background: #fff; border-radius: 4px; border: 2px solid #b91c1c;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .crest-top {
-      background: #b91c1c;
-      color: #ffffff;
-      font-size: 9px;
-      font-weight: 900;
-      width: 100%;
-      text-align: center;
-      line-height: 1.3;
-    }
-    .crest-btm {
-      color: #0f2c59;
-      font-size: 10px;
-      font-weight: 900;
-      line-height: 1.4;
-    }
-    .site-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      line-height: 1.3;
-    }
-    .site-subtitle {
-      font-size: 0.72rem;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
-    .util-btns {
-      display: flex;
-      gap: 5px;
-      flex-shrink: 0;
-    }
+    .crest-top { background: #b91c1c; color: #fff; font-size: 8.5px; font-weight: 900; width: 100%; text-align: center; line-height: 1.3; }
+    .crest-btm { color: #0f2c59; font-size: 10px; font-weight: 900; line-height: 1.35; }
+    .site-title { font-size: 1rem; font-weight: 800; line-height: 1.25; }
+    .util-btns { display: flex; gap: 5px; flex-shrink: 0; }
     .util-btn {
-      background: #ffffff;
-      color: #0f2c59;
-      border: 1px solid #cbd5e1;
-      border-radius: 3px;
-      padding: 6px 9px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
+      background: #fff; color: #0f2c59; border: 1px solid #cbd5e1; border-radius: 3px;
+      padding: 6px 9px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
     }
-    .util-btn.active {
-      background: #fef08a;
-      color: #111827;
-      border-color: #ca8a04;
-    }
+    .util-btn.active { background: #fef08a; color: #111827; border-color: #ca8a04; }
 
-    /* グローバルナビゲーション */
-    .gnav {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--card);
-      border-bottom: 2px solid var(--border-strong);
-    }
+    /* 上部メニュー（2タブのみに簡素化） */
+    .gnav { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border-bottom: 2px solid var(--border-strong); }
     .gnav-btn {
-      background: var(--card);
-      color: var(--text);
-      border: none;
-      border-right: 1px solid var(--border);
-      border-bottom: 4px solid transparent;
-      padding: 11px 4px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
+      background: var(--card); color: var(--text); border: none; border-right: 1px solid var(--border);
+      border-bottom: 4px solid transparent; padding: 11px 6px; font-size: 0.86rem; font-weight: 700; cursor: pointer;
     }
     .gnav-btn:last-child { border-right: none; }
-    .gnav-btn.active {
-      background: var(--sub-bg);
-      color: var(--navy-light);
-      border-bottom-color: var(--navy);
+    .gnav-btn.active { background: var(--sub-bg); color: var(--navy-accent); border-bottom-color: var(--navy); font-weight: 800; }
+    body.dark .gnav-btn.active { border-bottom-color: #60a5fa; }
+
+    .main-area { padding: 12px; flex: 1; }
+
+    /* 車検証QR起動ボタン */
+    .qr-launch-btn {
+      width: 100%;
+      background: var(--navy);
+      color: #ffffff;
+      border: 2px solid var(--navy);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 0.98rem;
       font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
     }
-    body.dark .gnav-btn.active {
-      border-bottom-color: #60a5fa;
-    }
+    body.dark .qr-launch-btn { background: #1d4ed8; border-color: #60a5fa; }
+    .qr-launch-btn:active { opacity: 0.9; }
 
-    .main-area {
-      padding: 12px;
-      flex: 1;
-    }
-    .hidden { display: none !important; }
-
-    /* 官公庁風 見出しバー */
-    .h2-bar {
+    /* セクション見出し */
+    .sec-bar {
       background: var(--sub-bg);
-      border-left: 6px solid var(--navy);
+      border-left: 5px solid var(--navy);
       border-top: 1px solid var(--border);
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       padding: 8px 12px;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 800;
       margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    body.dark .h2-bar { border-left-color: #60a5fa; }
+    body.dark .sec-bar { border-left-color: #60a5fa; }
 
-    /* 検索ボックス枠 */
-    .search-panel {
-      background: var(--card);
-      border: 1px solid var(--border-strong);
-      border-radius: 4px;
-      padding: 12px;
-      margin-bottom: 12px;
+    /* STEP 1: メーカー選択グリッド */
+    .maker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
-    .field-label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 800;
-      margin-bottom: 5px;
-      color: var(--text);
-    }
-    .search-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .gov-input {
-      flex: 1;
-      height: 44px;
-      padding: 0 12px;
+    .maker-card {
       background: var(--card);
       color: var(--text);
       border: 2px solid var(--border-strong);
-      border-radius: 4px;
-      font-size: 0.95rem;
-    }
-    .gov-input:focus {
-      outline: none;
-      border-color: var(--navy-light);
-    }
-    .gov-btn-clear {
-      height: 44px;
-      padding: 0 14px;
-      background: var(--sub-bg);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 4px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .filter-group-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 8px;
-    }
-    .chip-row:last-child { margin-bottom: 0; }
-    .gov-chip {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 3px;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .gov-chip.active {
-      background: var(--navy);
-      color: #ffffff;
-      border-color: var(--navy);
-    }
-    body.dark .gov-chip.active {
-      background: #2563eb;
-      border-color: #60a5fa;
-    }
-
-    /* 検索結果一覧 */
-    .result-status {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 8px;
-      padding: 0 2px;
-    }
-    .manual-list {
-      display: flex;
-      flex-direction: column;
-      border-top: 2px solid var(--navy);
-      background: var(--card);
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-    }
-    .manual-item {
-      width: 100%;
-      background: var(--card);
-      color: var(--text);
-      border: none;
-      border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
+      border-radius: 5px;
+      padding: 15px 12px;
       text-align: left;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
       cursor: pointer;
-    }
-    .manual-item:active {
-      background: var(--sub-bg);
-    }
-    .item-maker {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .item-name {
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: var(--navy-light);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      margin: 2px 0;
-    }
-    body:not(.dark) .item-name { color: #0f2c59; }
-    .item-years {
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-    .item-right {
       display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .cat-badge {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 3px;
-      border: 1px solid var(--border-strong);
-      background: var(--sub-bg);
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .cat-badge[data-c*="EV"] { border-color: #0284c7; color: #0369a1; background: #e0f2fe; }
-    .cat-badge[data-c*="HV"] { border-color: #b45309; color: #92400e; background: #fef3c7; }
-    .cat-badge[data-c*="FCEV"] { border-color: #0e7490; color: #155e75; background: #cffafe; }
-    .cat-badge[data-c*="商用"] { border-color: #b91c1c; color: #991b1b; background: #fee2e2; }
-    body.dark .cat-badge { background: var(--sub-bg); color: var(--text); }
-    .arrow-mark {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--muted);
-    }
-
-    /* 詳細ページ（パンくず・戻るバー） */
-    .breadcrumb {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-      line-height: 1.4;
-    }
-    .back-bar {
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
-      gap: 10px;
+      align-items: center;
     }
-    .gov-back-btn {
+    .maker-card:active { background: var(--sub-bg); border-color: var(--navy); }
+    .maker-name { font-size: 0.96rem; font-weight: 800; }
+    .maker-count { font-size: 0.74rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+    /* 戻るナビバー */
+    .nav-back-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .back-btn {
       background: var(--card);
       color: var(--text);
       border: 2px solid var(--navy);
       border-radius: 4px;
-      padding: 9px 16px;
-      font-size: 0.86rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    body.dark .gov-back-btn { border-color: #60a5fa; }
-    .gov-back-btn:active { background: var(--sub-bg); }
-
-    .doc-sheet {
-      background: var(--card);
-      border: 1px solid var(--border-strong);
-      border-top: 4px solid var(--navy);
-      border-radius: 2px;
-      padding: 14px 12px;
-      margin-bottom: 14px;
-    }
-    .doc-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      line-height: 1.35;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    /* 官公庁風 スペック表 */
-    .spec-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 16px;
-      font-size: 0.84rem;
-    }
-    .spec-table th, .spec-table td {
-      border: 1px solid var(--border-strong);
-      padding: 7px 10px;
-      text-align: left;
-      vertical-align: top;
-    }
-    .spec-table th {
-      width: 32%;
-      background: var(--sub-bg);
-      font-weight: 800;
-    }
-
-    /* 手順ボックス・警告枠 */
-    .step-card {
-      border: 1px solid var(--border-strong);
-      border-radius: 3px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      background: var(--card);
-    }
-    .step-head {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--navy-light);
-      margin-bottom: 4px;
-      display: block;
-    }
-    body:not(.dark) .step-head { color: var(--navy); }
-    .callout-warn {
-      background: var(--amber-bg);
-      border: 1px solid var(--amber-border);
-      border-left: 5px solid var(--amber-border);
-      padding: 10px 12px;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
-    }
-    .callout-warn-title {
-      font-weight: 800;
-      color: var(--amber-text);
-      display: block;
-      margin-bottom: 3px;
-      font-size: 0.82rem;
-    }
-    .callout-danger {
-      background: var(--red-bg);
-      border: 1px solid var(--red-border);
-      border-left: 6px solid var(--red);
-      padding: 11px 12px;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-    }
-    .callout-danger-title {
-      color: var(--red);
-      font-weight: 800;
-      font-size: 0.84rem;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    /* 車両構造図エリア */
-    .diagram-box {
-      background: var(--diagram-bg);
-      border: 1px solid var(--border-strong);
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-    .diagram-layout {
-      display: grid;
-      grid-template-columns: 164px 1fr;
-      gap: 12px;
-      align-items: start;
-    }
-    @media (max-width: 400px) {
-      .diagram-layout {
-        grid-template-columns: 1fr;
-        justify-items: center;
-      }
-    }
-    svg.car-diagram {
-      width: 164px;
-      height: 244px;
-      display: block;
-      background: var(--card);
-      border: 1px solid var(--border);
-    }
-    .pin-g { cursor: pointer; }
-    .pin-focus { display: none; }
-    .pin-g.active .pin-focus { display: block; }
-    .legend-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-      width: 100%;
-    }
-    .legend-btn {
-      background: var(--card);
-      color: var(--text);
-      border: 2px solid var(--border-strong);
-      border-radius: 3px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .legend-btn.active {
-      background: var(--navy);
-      color: #ffffff;
-      border-color: var(--navy);
-    }
-    body.dark .legend-btn.active {
-      background: #2563eb;
-      border-color: #93c5fd;
-    }
-    .pin-detail-box {
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border-strong);
-      border-top: 3px solid var(--navy);
-      padding: 10px;
-      font-size: 0.88rem;
-      min-height: 88px;
-    }
-
-    /* タイマー枠 */
-    .timer-panel {
-      border: 1px solid var(--border-strong);
-      background: var(--sub-bg);
-      padding: 12px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .timer-num {
-      font-size: 1.8rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.03em;
-    }
-    .gov-btn-primary {
-      background: var(--navy);
-      color: #ffffff;
-      border: none;
-      border-radius: 4px;
-      padding: 10px 16px;
-      font-size: 0.86rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    body.dark .gov-btn-primary { background: #2563eb; }
-    .gov-btn-primary.done { background: var(--green); }
-    .gov-btn-secondary {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 4px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* 折りたたみ補足 */
-    details.gov-acc {
-      border: 1px solid var(--border-strong);
-      background: var(--card);
-    }
-    details.gov-acc summary {
-      padding: 10px 12px;
+      padding: 9px 14px;
       font-size: 0.85rem;
       font-weight: 800;
       cursor: pointer;
-      background: var(--sub-bg);
-      list-style: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
-    details.gov-acc summary::-webkit-details-marker { display: none; }
-    details.gov-acc summary::after { content: "▼ 開く"; font-size: 0.75rem; color: var(--muted); }
-    details.gov-acc[open] summary::after { content: "▲ 閉じる"; }
-    .acc-body {
-      padding: 12px;
-      font-size: 0.86rem;
-      border-top: 1px solid var(--border);
-    }
+    body.dark .back-btn { border-color: #60a5fa; }
+    .back-btn:active { background: var(--sub-bg); }
 
-    /* リンク一覧・管理フォーム */
-    .gov-links {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
+    /* STEP 2: 車種選択リスト */
+    .car-select-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
-    .gov-link-card {
-      display: block;
-      background: var(--card);
-      color: var(--navy-light);
-      border: 1px solid var(--border-strong);
-      padding: 11px 10px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      text-decoration: underline;
-      border-radius: 3px;
-    }
-    body:not(.dark) .gov-link-card { color: var(--navy); }
-    .form-field {
+    .car-select-btn {
       width: 100%;
-      padding: 9px 10px;
-      margin-bottom: 8px;
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border-strong);
-      border-radius: 3px;
-      font-size: 0.86rem;
+      border-left: 5px solid var(--navy);
+      border-radius: 4px;
+      padding: 13px 12px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    body.dark .car-select-btn { border-left-color: #60a5fa; }
+    .car-select-btn:active { background: var(--sub-bg); }
+    .c-title { font-size: 0.96rem; font-weight: 800; }
+    .c-years { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .cat-tag {
+      font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 3px;
+      background: var(--sub-bg); border: 1px solid var(--border-strong); white-space: nowrap;
     }
 
-    .site-footer {
+    /* STEP 3: 洗練版 車種詳細シート */
+    .sheet-card {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-top: 4px solid var(--navy);
+      border-radius: 3px;
+      padding: 12px;
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sheet-title { font-size: 1.1rem; font-weight: 800; line-height: 1.3; }
+    .sheet-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    /* コンパクト配置図 */
+    .mini-map-box {
       background: var(--sub-bg);
-      border-top: 2px solid var(--border-strong);
-      padding: 14px 12px 28px;
-      font-size: 0.75rem;
-      color: var(--muted);
-      line-height: 1.55;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    svg.mini-car { width: 112px; height: 162px; background: var(--card); border: 1px solid var(--border); display: block; }
+    .pin-g { cursor: pointer; }
+    .pin-ring { display: none; }
+    .pin-g.active .pin-ring { display: block; }
+    .map-btns { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .map-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 3px; padding: 4px 8px; font-size: 0.75rem; font-weight: 800; cursor: pointer;
+    }
+    .map-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    body.dark .map-btn.active { background: #2563eb; border-color: #93c5fd; }
+    .map-caption {
+      background: var(--card); border-left: 3px solid var(--navy); padding: 7px 9px;
+      font-size: 0.82rem; font-weight: 700; min-height: 54px;
+    }
+
+    /* 1・2・3 最小手順カード */
+    .action-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .action-item {
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 10px 11px;
+      background: var(--card);
+    }
+    .action-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .action-num-wrap { display: flex; align-items: center; gap: 7px; }
+    .action-num {
+      width: 22px; height: 22px; border-radius: 3px; background: var(--navy); color: #fff;
+      font-size: 0.8rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+    }
+    body.dark .action-num { background: #2563eb; }
+    .action-label { font-size: 0.88rem; font-weight: 800; }
+    .status-chip {
+      font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 3px;
+      background: var(--sub-bg); border: 1px solid var(--border-strong);
+    }
+    .status-chip.no { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); }
+    .status-chip.act { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+    .action-body { font-size: 0.9rem; font-weight: 700; padding-left: 29px; line-height: 1.45; }
+
+    /* 注意点枠 */
+    .caution-box {
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      border-left: 5px solid var(--red);
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .caution-title { font-size: 0.84rem; font-weight: 800; color: var(--red); margin-bottom: 3px; }
+    .caution-body { font-size: 0.88rem; font-weight: 700; white-space: pre-line; line-height: 1.5; }
+
+    /* その他（補助情報）枠 */
+    .other-box {
+      background: var(--sub-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 10px 12px;
+    }
+    .other-title { font-size: 0.82rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+    .other-body { font-size: 0.84rem; white-space: pre-line; line-height: 1.55; margin-bottom: 10px; }
+    .compact-timer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .t-num { font-size: 1.35rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .t-btn {
+      background: var(--navy); color: #fff; border: none; border-radius: 3px;
+      padding: 7px 13px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    }
+    body.dark .t-btn { background: #2563eb; }
+    .t-btn.done { background: var(--green); }
+    .t-reset {
+      background: var(--sub-bg); color: var(--text); border: 1px solid var(--border-strong);
+      border-radius: 3px; padding: 7px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* QRリーダー画面 */
+    .qr-box {
+      background: var(--card);
+      border: 2px solid var(--navy);
+      border-radius: 5px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      margin: 8px auto;
+      background: #000;
+      aspect-ratio: 4 / 3;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #qrVideo { width: 100%; height: 100%; object-fit: cover; }
+    .qr-guide-frame {
+      position: absolute;
+      width: 62%;
+      height: 62%;
+      border: 3px solid #f59e0b;
+      box-shadow: 0 0 0 999px rgba(0,0,0,0.38);
+      pointer-events: none;
+    }
+    .qr-msg {
+      background: var(--sub-bg);
+      border: 1px solid var(--border-strong);
+      padding: 9px 10px;
+      border-radius: 3px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .manual-code-row { display: flex; gap: 6px; margin-top: 10px; }
+    .code-input {
+      flex: 1; height: 40px; padding: 0 10px; border: 1px solid var(--border-strong);
+      border-radius: 3px; background: var(--card); color: var(--text); font-size: 0.9rem;
+    }
+
+    .gov-links { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+    .gov-link {
+      display: block; background: var(--card); color: var(--navy-accent); border: 1px solid var(--border-strong);
+      padding: 9px; font-size: 0.8rem; font-weight: 800; text-decoration: underline; border-radius: 3px;
+    }
+    body:not(.dark) .gov-link { color: var(--navy); }
+    .site-footer {
+      background: var(--sub-bg); border-top: 1px solid var(--border-strong);
+      padding: 12px 12px 24px; font-size: 0.72rem; color: var(--muted);
     }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="gov-topstrip">
-      <span>消防救助活動支援資料（HV・PHEV・EV・FCEV対応）</span>
+      <span>消防救助活動支援資料（HV・PHEV・EV・FCEV）</span>
       <span class="offline-pill" id="offlineBadge">ローカル表示</span>
     </div>
 
     <header class="site-header">
-      <div class="title-group">
+      <div class="title-group" id="homeLogo">
         <div class="crest" aria-hidden="true">
           <span class="crest-top">望月式</span>
           <span class="crest-btm">救助</span>
         </div>
-        <div>
-          <h1 class="site-title">望月式 次世代交通救助マニュアル</h1>
-          <p class="site-subtitle">車種別 電源遮断手順・高電圧構造リファレンス</p>
-        </div>
+        <h1 class="site-title">望月式 次世代交通救助マニュアル</h1>
       </div>
       <div class="util-btns">
         <button type="button" class="util-btn" id="fontBtn">文字：大</button>
@@ -705,719 +421,814 @@
       </div>
     </header>
 
-    <nav class="gnav" id="mainNav" aria-label="主要メニュー">
-      <button type="button" class="gnav-btn active" data-tab="0">車種別検索</button>
-      <button type="button" class="gnav-btn" data-tab="1">不明車・基本原則</button>
-      <button type="button" class="gnav-btn" data-tab="2">公式資料・追加</button>
+    <nav class="gnav" id="mainNav">
+      <button type="button" class="gnav-btn active" data-tab="0">車種選択・車検証QR</button>
+      <button type="button" class="gnav-btn" data-tab="1">不明時原則・公式資料</button>
     </nav>
 
-    <!-- タブ0-A: 車種検索・一覧画面 -->
-    <main class="main-area" id="viewList">
-      <div class="search-panel">
-        <label class="field-label" for="searchInput">キーワード検索（車名・OEM車名・型式）</label>
-        <div class="search-row">
-          <input type="search" id="searchInput" class="gov-input" placeholder="例：プリウス、N-BOX、サクラ、ZVW60" autocomplete="off">
-          <button type="button" class="gov-btn-clear" id="resetBtn">クリア</button>
-        </div>
+    <!-- 画面A: メーカー選択（トップ） -->
+    <main class="main-area" id="viewMakers">
+      <button type="button" class="qr-launch-btn" id="openQrBtn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/>
+        </svg>
+        <span>車検証のQRコードを読み取る</span>
+      </button>
 
-        <div class="filter-group-label">メーカー別絞り込み</div>
-        <div class="chip-row" id="makerBar"></div>
-
-        <div class="filter-group-label">動力区分別絞り込み</div>
-        <div class="chip-row" id="catBar"></div>
+      <div class="sec-bar">
+        <span>1. メーカーを選択</span>
+        <span style="font-size:0.75rem; font-weight:700; color:var(--muted);">全10区分</span>
       </div>
-
-      <div class="result-status">
-        <span id="countText">検索結果</span>
-        <span>項目を選択すると詳細を開きます</span>
-      </div>
-      <div class="manual-list" id="carList"></div>
+      <div class="maker-grid" id="makerGrid"></div>
     </main>
 
-    <!-- タブ0-B: 車種別マニュアル詳細画面 -->
+    <!-- 画面B: 車検証QRコード読み取り -->
+    <section class="main-area hidden" id="viewQr">
+      <div class="nav-back-row">
+        <button type="button" class="back-btn" id="closeQrBtn">← メーカー選択へ戻る</button>
+      </div>
+      <div class="qr-box">
+        <div class="sec-bar" style="margin-bottom:6px;"><span>車検証QRコード照合</span></div>
+        <p style="font-size:0.8rem; color:var(--muted);">車検証（または自動車検査証記録事項）のQRコードを枠内に映してください。複数のQRが並んでいる場合は<strong>型式・車台番号側（中央〜右側）</strong>をかざします。</p>
+        <div class="video-wrap">
+          <video id="qrVideo" playsinline muted autoplay></video>
+          <div class="qr-guide-frame"></div>
+        </div>
+        <canvas id="qrCanvas" class="hidden"></canvas>
+        <div class="qr-msg" id="qrStatus">カメラを起動しています...</div>
+
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+          <label style="font-size:0.76rem; font-weight:800; color:var(--muted);" for="manualCodeInput">QR汚損時・型式直接照合（例：ZVW60、MK53S、JF3）</label>
+          <div class="manual-code-row">
+            <input type="text" id="manualCodeInput" class="code-input" placeholder="型式を入力">
+            <button type="button" class="t-btn" id="manualCodeBtn">照合</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 画面C: 車種選択 -->
+    <section class="main-area hidden" id="viewCars">
+      <div class="nav-back-row">
+        <button type="button" class="back-btn" id="backToMakersBtn">← メーカー選択へ戻る</button>
+      </div>
+      <div class="sec-bar">
+        <span id="selectedMakerTitle">2. 車種を選択</span>
+      </div>
+      <div class="car-select-list" id="carSelectList"></div>
+    </section>
+
+    <!-- 画面D: 洗練版 遮断手順シート -->
     <section class="main-area hidden" id="viewDetail">
-      <div class="breadcrumb" id="dBreadcrumb">トップ &gt; 車種別検索</div>
-      <div class="back-bar">
-        <button type="button" class="gov-back-btn" id="backBtn">← 車種一覧へ戻る</button>
+      <div class="nav-back-row">
+        <button type="button" class="back-btn" id="backToCarsBtn">← 車種一覧へ戻る</button>
+        <button type="button" class="t-reset" id="topFromDetailBtn">メーカー選択</button>
       </div>
 
-      <article class="doc-sheet">
-        <h2 class="doc-title" id="dTitle"></h2>
-
-        <table class="spec-table">
-          <tbody>
-            <tr><th>メーカー</th><td id="dMaker"></td></tr>
-            <tr><th>対象年式・型式</th><td id="dYears"></td></tr>
-            <tr><th>動力区分</th><td id="dCat"></td></tr>
-            <tr><th>放電待機目安</th><td id="dWaitText"></td></tr>
-          </tbody>
-        </table>
-
-        <div class="h2-bar"><span>1. 低電圧（12V / 24V）電源遮断手順</span></div>
-        <div class="step-card">
-          <span class="step-head">【第一手順】車両固定・起動スイッチ停止・補機バッテリー離脱</span>
-          <p style="font-size:0.88rem; margin-bottom:6px;">輪止め設置後、起動スイッチをOFFにし、スマートキーを車体から<strong>5m以上</strong>離隔する。その後、下記位置の補機バッテリー<strong>マイナス端子</strong>を離脱する。</p>
-          <p style="font-size:0.9rem; font-weight:800;" id="d12v"></p>
+      <article class="sheet-card">
+        <div class="sheet-head">
+          <div>
+            <div class="sheet-title" id="dName"></div>
+            <div class="sheet-sub" id="dMeta"></div>
+          </div>
+          <span class="cat-tag" id="dCat"></span>
         </div>
 
-        <div class="callout-warn">
-          <span class="callout-warn-title">【代替手順】スイッチ操作不能時・電欠時の対応</span>
-          <span id="dSub"></span>
+        <!-- コンパクト車両配置図 -->
+        <div class="mini-map-box">
+          <svg class="mini-car" viewBox="0 0 180 260" id="chassisSvg" aria-label="部位配置図"></svg>
+          <div>
+            <div style="font-size:0.72rem; font-weight:800; color:var(--muted); margin-bottom:4px;">部位タップで位置表示（上＝前方）</div>
+            <div class="map-btns" id="pinTabs"></div>
+            <div class="map-caption" id="pinDesc"></div>
+          </div>
         </div>
 
-        <div class="h2-bar">
-          <span>2. 車両構造・主要部位配置図</span>
-          <span style="font-size:0.74rem; font-weight:700; color:var(--muted);">右ハンドル基準（上が前方）</span>
+        <!-- 必須3手順 -->
+        <div class="action-list">
+          <div class="action-item">
+            <div class="action-head">
+              <div class="action-num-wrap">
+                <span class="action-num">1</span>
+                <span class="action-label">バッテリーの離脱</span>
+              </div>
+              <span class="status-chip">マイナス端子</span>
+            </div>
+            <div class="action-body" id="dBat"></div>
+          </div>
+
+          <div class="action-item">
+            <div class="action-head">
+              <div class="action-num-wrap">
+                <span class="action-num">2</span>
+                <span class="action-label">サービスプラグの離脱</span>
+              </div>
+              <span class="status-chip" id="dPlugBadge"></span>
+            </div>
+            <div class="action-body" id="dPlug"></div>
+          </div>
+
+          <div class="action-item">
+            <div class="action-head">
+              <div class="action-num-wrap">
+                <span class="action-num">3</span>
+                <span class="action-label">キーの離隔</span>
+              </div>
+              <span class="status-chip">5m以上</span>
+            </div>
+            <div class="action-body" id="dKey"></div>
+          </div>
         </div>
-        <div class="diagram-box">
-          <div class="diagram-layout">
-            <svg class="car-diagram" viewBox="0 0 180 270" id="chassisSvg" aria-label="車両上面配置図"></svg>
-            <div style="width:100%;">
-              <div class="filter-group-label">部位ボタンまたは図の丸印を選択：</div>
-              <div class="legend-btns" id="pinTabs"></div>
-              <div class="pin-detail-box" id="pinDesc"></div>
+
+        <!-- 注意点 -->
+        <div class="caution-box">
+          <div class="caution-title">■ 注意点（高電圧・切断禁忌）</div>
+          <div class="caution-body" id="dCaution"></div>
+        </div>
+
+        <!-- その他（補助情報） -->
+        <div class="other-box">
+          <div class="other-title">■ その他（補助情報・代替手順・待機タイマー）</div>
+          <div class="other-body" id="dOther"></div>
+          <div class="compact-timer">
+            <div>
+              <span style="font-size:0.74rem; font-weight:800; color:var(--muted); display:block;" id="dWaitLabel">放電待機目安</span>
+              <span class="t-num" id="timerDisp">01:30</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="t-reset" id="timerResetBtn">リセット</button>
+              <button type="button" class="t-btn" id="timerStartBtn">計測開始</button>
             </div>
           </div>
         </div>
-
-        <div class="h2-bar"><span>3. 車体切断・破壊時の注意事項</span></div>
-        <div class="callout-danger">
-          <span class="callout-danger-title">【重要】高電圧部位・切断禁忌箇所</span>
-          <span id="dCaution"></span>
-        </div>
-
-        <div class="h2-bar"><span id="dTimerHeading">4. 遮断後の放電待機タイマー</span></div>
-        <div class="timer-panel">
-          <div>
-            <div style="font-size:0.75rem; color:var(--muted); font-weight:700;">高電圧コンデンサ・SRS失活待機</div>
-            <div class="timer-num" id="timerDisp">01:30</div>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="gov-btn-secondary" id="timerResetBtn">リセット</button>
-            <button type="button" class="gov-btn-primary" id="timerStartBtn">計測開始</button>
-          </div>
-        </div>
-
-        <details class="gov-acc" id="plugDetails">
-          <summary>5. サービスプラグ・補足事項（通常救助では操作非推奨）</summary>
-          <div class="acc-body" id="dPlug"></div>
-        </details>
       </article>
     </section>
 
-    <!-- タブ1: 車種不明時の基本原則 -->
+    <!-- タブ1: 車種不明時の共通原則・公式リンク -->
     <section class="main-area hidden" id="viewPrinciples">
-      <div class="doc-sheet">
-        <h2 class="doc-title">車種・グレード判別不能時の共通活動原則</h2>
+      <div class="sheet-card">
+        <div class="sec-bar"><span>車種判別不能時の基本手順</span></div>
+        <div class="action-list">
+          <div class="action-item">
+            <div class="action-head"><div class="action-num-wrap"><span class="action-num">1</span><span class="action-label">バッテリーの離脱（定番4箇所）</span></div></div>
+            <div class="action-body">①エンジン／モータールーム内 ②荷室左右カバー内・床下 ③右後席座面下 ④キャブ後方フレーム側面（トラック24V）</div>
+          </div>
+          <div class="action-item">
+            <div class="action-head"><div class="action-num-wrap"><span class="action-num">2</span><span class="action-label">サービスプラグの離脱</span></div></div>
+            <div class="action-body">近年の車両は原則離脱不要（12V遮断でメインリレー開放）。テスラ等の輸入EVはボンネット／荷室内のカットループを確認。</div>
+          </div>
+          <div class="action-item">
+            <div class="action-head"><div class="action-num-wrap"><span class="action-num">3</span><span class="action-label">キーの離隔</span></div></div>
+            <div class="action-body">起動スイッチOFF後、スマートキーを車体から5m以上離隔（電欠前に窓開放・ドア解錠を先行）。</div>
+          </div>
+        </div>
 
-        <div class="h2-bar"><span>1. 基本遮断手順（ISO 17840準拠）</span></div>
-        <div class="step-card">
-          <span class="step-head">手順1：車両の固定とシステム停止</span>
-          輪止めおよびパーキングブレーキで車両を固定し、パワースイッチをOFFにする。スマートキーは再起動防止のため車体から<strong>5m以上</strong>離す。電欠前に可能な限り窓開放・ドアロック解錠・電動シート移動を先に行う。
-        </div>
-        <div class="step-card">
-          <span class="step-head">手順2：補機バッテリー（12V / 24V）の探索箇所</span>
-          近年のHV・EVは補機バッテリーマイナス端子の離脱により高電圧システムメインリレーが開放される。搭載位置は以下の4箇所に大別される。<br>
-          <strong>① エンジン／モータールーム内</strong>（カウルカバー下を含む）<br>
-          <strong>② ラゲッジルーム（荷室）左右側面カバー内、または床下収納内</strong><br>
-          <strong>③ 後部座席（主に運転席側）座面下の足元カバー内</strong><br>
-          <strong>④ キャブ後方フレーム側面</strong>（小型HV・EVトラックの24Vバッテリー）
+        <div class="caution-box">
+          <div class="caution-title">■ 動力別の注意点</div>
+          <div class="caution-body">・HV/PHEV/EV：床下オレンジ配線・電池パックの切断・突き上げ厳禁
+・軽マイルドHV：助手席座面下のリチウム電池パック破損・出火に注意
+・FCEV（水素）：床下高圧水素タンク注意。水素火炎は昼間無色のため熱気・音で確認</div>
         </div>
 
-        <div class="h2-bar"><span>2. 動力区分別の危険箇所と禁忌事項</span></div>
-        <div class="callout-danger">
-          <span class="callout-danger-title">HV・PHEV・EV（高電圧搭載車両）</span>
-          床下の<strong>オレンジ色ケーブル</strong>および高電圧バッテリーパック（後席座面下・前席床下・ホイールベース間フロア全面）への油圧カッター進入・ジャッキ突き上げは厳禁。
-        </div>
-        <div class="callout-warn">
-          <span class="callout-warn-title">軽・小型マイルドハイブリッド車（スズキおよびOEM各車）</span>
-          オレンジ色の高電圧配線がない車両でも、<strong>助手席座面下</strong>等にリチウムイオン電池パックを搭載している。座面下の圧潰や切断による発煙・出火に注意する。
-        </div>
-        <div class="step-card">
-          <span class="step-head">FCEV（水素燃料電池車：MIRAI・クラウンFCEV等）</span>
-          床下に70MPa高圧水素タンクを搭載。電源OFF連動で元弁は自動閉鎖されるが、万一の水素火災時は<strong>昼間火炎がほぼ無色透明で視認困難</strong>なため、陽炎・熱気・噴出音・検知器で確認する。
-        </div>
-      </div>
-    </section>
-
-    <!-- タブ2: 公式資料リンク・データ追加 -->
-    <section class="main-area hidden" id="viewDocs">
-      <div class="doc-sheet">
-        <h2 class="doc-title">各メーカー公式レスキューマニュアル・データ管理</h2>
-
-        <div class="h2-bar"><span>国内流通メーカー 公式マニュアル一覧（外部リンク）</span></div>
-        <p style="font-size:0.83rem; color:var(--muted);">通信可能な環境において、詳細な配線経路やマイナーチェンジ後の仕様を照合する際に使用します。</p>
+        <div class="sec-bar" style="margin-top:14px;"><span>各社公式レスキューマニュアル（外部リンク）</span></div>
         <div class="gov-links">
-          <a class="gov-link-card" href="https://www.jama.or.jp/operation/safety/rescue/" target="_blank" rel="noopener">日本自動車工業会（全社一覧）</a>
-          <a class="gov-link-card" href="https://toyota.jp/faq/show/238.html" target="_blank" rel="noopener">トヨタ 補機バッテリー位置</a>
-          <a class="gov-link-card" href="https://www.honda.co.jp/rescue-auto/" target="_blank" rel="noopener">ホンダ レスキューマニュアル</a>
-          <a class="gov-link-card" href="https://www.nissan-global.com/JP/SAFETY/RESCUE/" target="_blank" rel="noopener">日産 レスキューマニュアル</a>
-          <a class="gov-link-card" href="https://www.mitsubishi-motors.co.jp/support/rescue/" target="_blank" rel="noopener">三菱 緊急時対応マニュアル</a>
-          <a class="gov-link-card" href="https://www.suzuki.co.jp/car/owners_manual/" target="_blank" rel="noopener">スズキ 取扱・緊急対応資料</a>
-          <a class="gov-link-card" href="https://www.subaru.jp/afterservice/rescue/" target="_blank" rel="noopener">スバル レスキューマニュアル</a>
-          <a class="gov-link-card" href="https://www.tesla.com/jp/firstresponders" target="_blank" rel="noopener">テスラ 緊急対応ガイド</a>
-        </div>
-
-        <div style="margin-top:18px;">
-          <details class="gov-acc">
-            <summary>新規車両データ追記用コード生成（管理者向け）</summary>
-            <div class="acc-body">
-              <p style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">項目を入力して「コード出力」を押すと、index.html 内の VEHICLES 配列に貼り付けられる形式で出力します。</p>
-              <input id="fMaker" class="form-field" placeholder="メーカー名（例：トヨタ/LEXUS）">
-              <input id="fName" class="form-field" placeholder="車種名（例：センチュリー PHEV）">
-              <input id="fKw" class="form-field" placeholder="検索用別名・型式（例：GRG75 センチュリー）">
-              <input id="fCat" class="form-field" placeholder="動力区分（HV / PHEV / EV / マイルドHV / FCEV / 商用）" value="HV">
-              <input id="f12v" class="form-field" placeholder="補機バッテリー位置">
-              <input id="fHv" class="form-field" placeholder="高電圧部位・切断時の注意事項">
-              <button type="button" class="gov-btn-primary" style="width:100%; margin-bottom:8px;" id="genBtn">コード出力</button>
-              <textarea id="codeOut" class="form-field" rows="5" readonly placeholder="ここに出力されたコードをコピーして index.html に追記します"></textarea>
-            </div>
-          </details>
+          <a class="gov-link" href="https://www.jama.or.jp/operation/safety/rescue/" target="_blank" rel="noopener">自工会（国内全社一覧）</a>
+          <a class="gov-link" href="https://toyota.jp/faq/show/238.html" target="_blank" rel="noopener">トヨタ 補機電池位置</a>
+          <a class="gov-link" href="https://www.honda.co.jp/rescue-auto/" target="_blank" rel="noopener">ホンダ レスキュー</a>
+          <a class="gov-link" href="https://www.nissan-global.com/JP/SAFETY/RESCUE/" target="_blank" rel="noopener">日産 レスキュー</a>
+          <a class="gov-link" href="https://www.mitsubishi-motors.co.jp/support/rescue/" target="_blank" rel="noopener">三菱 緊急時対応</a>
+          <a class="gov-link" href="https://www.suzuki.co.jp/car/owners_manual/" target="_blank" rel="noopener">スズキ 取扱・緊急</a>
+          <a class="gov-link" href="https://www.subaru.jp/afterservice/rescue/" target="_blank" rel="noopener">スバル レスキュー</a>
+          <a class="gov-link" href="https://www.tesla.com/jp/firstresponders" target="_blank" rel="noopener">テスラ 緊急ガイド</a>
         </div>
       </div>
     </section>
 
     <footer class="site-footer">
-      <strong>望月式 次世代交通救助マニュアル</strong><br>
-      ※本マニュアルは消防救助現場における初動確認の迅速化を目的とした補助資料です。年式・駆動方式（2WD/4WD）・特別仕様車により搭載位置が異なる場合があるため、実災害および訓練時は各自動車メーカー発行の公式レスキューマニュアルを優先してください。
+      望月式 次世代交通救助マニュアル（初動確認補助資料）<br>
+      ※年式・仕様により搭載位置が異なる場合があります。活動時は各メーカー公式マニュアルを優先してください。
     </footer>
   </div>
 
   <script>
-    const C = { "12V":"#0369a1", "24V":"#0369a1", "FUSE":"#b45309", "LOOP":"#b45309", "H2":"#0e7490", "HV":"#c2410c", "Li-ion":"#c2410c", "SRS":"#b91c1c" };
+    const C = { "12V":"#0369a1", "24V":"#0369a1", "FUSE":"#b45309", "LOOP":"#b91c1c", "H2":"#0e7490", "HV":"#c2410c", "Li-ion":"#c2410c", "SRS":"#b91c1c" };
     const P = (label, x, y, desc) => ({ label, x, y, color: C[label] || "#b91c1c", desc });
 
+    const MAKERS = [
+      "トヨタ / LEXUS", "ホンダ", "日産", "三菱",
+      "スズキ（OEM含）", "ダイハツ", "スバル", "マツダ",
+      "海外EV", "商用トラック"
+    ];
+
     const VEHICLES = [
+      // トヨタ / LEXUS
       {
-        id: "prius60", maker: "トヨタ/LEXUS", cat: "HV/PHEV",
-        name: "プリウス（60系 現行）", years: "2023年〜 / ZVW60・MXWH60・MXWH61",
-        kw: "ぷりうす prius PHEV 60系 ZVW65 MXWH65", waitSec: 90,
-        battery12v: "【2.0L・PHEV】ラゲッジルーム右側（運転席側）カバー内 ／ 【1.8L（ZVW60/65）】エンジンルーム内",
-        subCutoff: "エンジンルーム内ヒューズBOXの「IGCT」系ヒューズを抜去後、12Vマイナス端子を離脱。電欠でバックドアが開かない場合は後席を倒し内側から緊急解錠。",
-        caution: "高電圧バッテリーは後部座席座面下。フロア中央床下のオレンジ配線は切断厳禁。",
-        plugNote: "【原則操作非推奨】後席座面下（絶縁手袋必須。通常救助では12V遮断によりシステムメインリレーが開放されます）。",
-        pins: [P("12V",140,222,"【12V補機バッテリー】2.0L車・PHEVはラゲッジ右側カバー内（※1.8L車はエンジンルーム内）。"), P("FUSE",52,48,"【ヒューズBOX】エンジンルーム助手席側（1.8L車は12Vバッテリーも前方配置）。"), P("HV",90,174,"【高電圧バッテリー】後部座席座面下。切断・穿孔厳禁。")]
+        id: "prius60", maker: "トヨタ / LEXUS", cat: "HV / PHEV",
+        name: "プリウス（60系 現行）", years: "2023年〜 / ZVW60・MXWH60系",
+        codes: ["ZVW60","ZVW65","MXWH60","MXWH61","MXWH65"], waitSec: 90,
+        bat: "【2.0L・PHEV】荷室 右側カバー内\n【1.8L】エンジンルーム内",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（12V遮断で高電圧遮断）。設置位置：後席座面下（要絶縁手袋）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：後部座席の座面下\n・フロア中央床下のオレンジ配線は切断厳禁",
+        other: "・スイッチOFF不能時：エンジンルーム内「IGCT」ヒューズ抜去\n・電欠時：後席を倒しバックドア内側から緊急解錠",
+        pins: [P("12V",140,218,"12V電池：2.0L/PHEVは荷室右側（※1.8Lはエンジンルーム）"), P("FUSE",52,48,"ヒューズBOX：エンジンルーム助手席側"), P("HV",90,170,"高電圧電池：後席座面下")]
       },
       {
-        id: "prius50", maker: "トヨタ/LEXUS", cat: "HV/PHEV",
-        name: "プリウス（50系）/ プリウスPHV", years: "2015〜2023年 / ZVW50・51・55・ZVW52",
-        kw: "ぷりうす 50系 PHV", waitSec: 90,
-        battery12v: "エンジンルーム内 助手席側（※30系や60系2.0Lと異なりボンネット内に配置）",
-        subCutoff: "エンジンルーム内ヒューズBOX「IGCT」抜去 ＋ 12Vマイナス端子離脱",
-        caution: "高電圧バッテリーはHVが後席座面下、PHV(ZVW52)はラゲッジ床下に搭載。後部追突時はPHV電池の損傷に注意。",
-        plugNote: "【原則操作非推奨】後席座面下中央付近（PHVはラゲッジ側）。12V遮断で対応。",
-        pins: [P("12V",52,48,"【12V補機バッテリー】エンジンルーム助手席側。"), P("HV",90,176,"【高電圧バッテリー】後席座面下（PHVはラゲッジ床下まで搭載）。")]
+        id: "prius50", maker: "トヨタ / LEXUS", cat: "HV / PHEV",
+        name: "プリウス（50系）/ PHV", years: "2015〜2023年 / ZVW50・52系",
+        codes: ["ZVW50","ZVW51","ZVW55","ZVW52"], waitSec: 90,
+        bat: "エンジンルーム内 助手席側",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要。設置位置：後席座面下（PHVは荷室側）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：後席座面下（PHVは荷室床下）\n・追突時の荷室床下バッテリー損傷に注意",
+        other: "・スイッチOFF不能時：エンジンルーム内「IGCT」ヒューズ抜去",
+        pins: [P("12V",52,48,"12V電池：エンジンルーム助手席側"), P("HV",90,172,"高電圧電池：後席座面下（PHVは荷室床下）")]
       },
       {
-        id: "prius30", maker: "トヨタ/LEXUS", cat: "HV",
-        name: "プリウス（30系）/ プリウスα", years: "2009〜2021年 / ZVW30・ZVW40W・41W",
-        kw: "ぷりうすあるふぁ 30系 40系 メビウス", waitSec: 600,
-        battery12v: "ラゲッジルーム右奥（運転席側）床下カバー内",
-        subCutoff: "エンジンルーム内ヒューズBOX「IGCT(30A)」抜去 ＋ ラゲッジ右奥12Vマイナス端子離脱",
-        caution: "旧世代設計のため放電待機は最大10分（600秒）目安。プリウスαの7人乗り仕様は前席センターコンソール内に高電圧電池を搭載。",
-        plugNote: "【最終手段】30系はラゲッジ床下HV電池左側面（プリウスα 7人乗りはセンターコンソール側）。",
-        pins: [P("12V",142,225,"【12V補機バッテリー】ラゲッジ右奥（運転席側）カバー内。"), P("HV",90,188,"【高電圧バッテリー】30系・α5人乗りは後席後方床下（※α7人乗りは前席コンソール内）。")]
+        id: "prius30", maker: "トヨタ / LEXUS", cat: "HV",
+        name: "プリウス（30系）/ プリウスα", years: "2009〜2021年 / ZVW30・40系",
+        codes: ["ZVW30","ZVW35","ZVW40","ZVW41"], waitSec: 600,
+        bat: "荷室 右奥（運転席側）床下カバー内",
+        plugTag: "最終手段", plugWarn: false,
+        plug: "原則12V遮断優先。最終手段位置：荷室床下HV電池横（α7人乗りは前席コンソール側）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：荷室前方床下（※αの7人乗りは前席コンソール内）\n・旧世代設計のため放電待機10分目安",
+        other: "・スイッチOFF不能時：エンジンルーム内「IGCT(30A)」ヒューズ抜去\n・ダイハツOEM：メビウス共通",
+        pins: [P("12V",142,220,"12V電池：荷室右奥カバー内"), P("HV",90,185,"高電圧電池：後席後方床下（α7人乗りは前席間）")]
       },
       {
-        id: "aqua_yaris", maker: "トヨタ/LEXUS", cat: "HV",
-        name: "アクア / ヤリスHV / ヤリスクロスHV", years: "2011年〜 / NHP10・MXPK1#・MXPH1#・MXPJ1#",
-        kw: "あくあ やりす やりすくろす ヴィッツHV カローラアクシオHV フィールダーHV NKE165 LBX", waitSec: 90,
-        battery12v: "後部座席（運転席側＝右後席）座面下の足元カバー内（※アクシオ/フィールダーHV・ヴィッツHV・レクサスLBX共通）",
-        subCutoff: "エンジンルーム内ヒューズBOXのIGCT系抜去 ＋ 右後席下の12Vマイナス端子離脱",
-        caution: "高電圧バッテリーも後部座席座面下に隣接。後席に要救助者がいる場合はエンジンルーム内のヒューズ抜去を先行する。",
-        plugNote: "【原則操作非推奨】後席座面下カバー内（要絶縁手袋）。",
-        pins: [P("12V",126,168,"【12V補機バッテリー】右後席（運転席後ろ）足元の座面下カバー内。"), P("FUSE",54,48,"【ヒューズBOX】エンジンルーム内（救援用端子も内部に配置）。"), P("HV",78,174,"【高電圧バッテリー】後部座席座面下。")]
+        id: "aqua_yaris", maker: "トヨタ / LEXUS", cat: "HV",
+        name: "アクア / ヤリス / ヤリスクロス / LBX", years: "2011年〜 / NHP10・MXPK・MXPH・MXPJ",
+        codes: ["NHP10","MXPK10","MXPK11","MXPK15","MXPK16","MXPH10","MXPH14","MXPH15","MXPJ10","MXPJ15","NKE165","MAYH10","MAYH15"], waitSec: 90,
+        bat: "右後席（運転席後ろ）座面下の足元カバー内",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要。設置位置：後席座面下カバー内",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：後部座席の座面下（12V電池と隣接）\n・12V遮断前に可能な限り窓開放・ドア解錠を実施",
+        other: "・後席に要救助者がいる場合はエンジンルーム内「IGCT」ヒューズ抜去を先行\n・アクシオHV/フィールダーHV(NKE165)も同配置",
+        pins: [P("12V",126,166,"12V電池：右後席足元の座面下カバー内"), P("FUSE",54,48,"ヒューズBOX：エンジンルーム内"), P("HV",78,170,"高電圧電池：後席座面下")]
       },
       {
-        id: "sienta", maker: "トヨタ/LEXUS", cat: "HV",
-        name: "シエンタ HV（現行10系 / 旧170系）", years: "2015年〜 / MXPL10・15・NHP170G",
-        kw: "しえんた sienta ジャパンタクシー JPN TAXI NTP10", waitSec: 90,
-        battery12v: "【現行10系】2WD：ラゲッジ中央床下 ／ E-Four：ラゲッジ左側面 【旧170系・JPN TAXI】ラゲッジ左側面",
-        subCutoff: "起動スイッチOFF ＋ ラゲッジ内の12Vマイナス端子離脱（電動スライドドア開放を先に実施推奨）",
-        caution: "高電圧バッテリーは1〜2列目フロア床下に薄型配置。サイドシル・フロア切断時は床下配線経路に注意。",
-        plugNote: "【原則操作非推奨】フロア下カバー内。通常救助では操作不要。",
-        pins: [P("12V",68,225,"【12V補機バッテリー】ラゲッジ中央床下(現行2WD) または ラゲッジ左側面(4WD・旧型)。"), P("HV",90,138,"【高電圧バッテリー】1〜2列目フロア床下に搭載。")]
+        id: "sienta", maker: "トヨタ / LEXUS", cat: "HV",
+        name: "シエンタHV / JPN TAXI", years: "2015年〜 / MXPL10・NHP170・NTP10",
+        codes: ["MXPL10","MXPL15","NHP170","NTP10"], waitSec: 90,
+        bat: "【現行2WD】荷室中央床下\n【現行4WD・旧170系・JPN TAXI】荷室左側面カバー内",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（フロア下カバー内）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：1〜2列目フロア床下に薄型配置\n・サイドシル・フロア切断時は床下配線に注意",
+        other: "・電動スライドドアは12V遮断前に開放する\n・JPN TAXIは荷室床下にLPガスタンク搭載（元弁閉鎖確認）",
+        pins: [P("12V",68,220,"12V電池：荷室中央床下(現行2WD)／荷室左(4WD・旧型)"), P("HV",90,136,"高電圧電池：1〜2列目フロア床下")]
       },
       {
-        id: "noah_voxy", maker: "トヨタ/LEXUS", cat: "HV",
-        name: "ノア / ヴォクシー HV（90系 / 80系）", years: "2014年〜 / ZWR90・95・ZWR80",
-        kw: "のあ ゔぉくしー エスクァイア ランディ スズキ ZWR", waitSec: 90,
-        battery12v: "【現行90系(2022〜)】エンジンルーム内 ／ 【旧80系(2014〜2022・エスクァイア含)】ラゲッジルーム床下カバー内",
-        subCutoff: "スイッチOFF ＋ 12Vマイナス端子離脱（※電動スライドドアは12V遮断前に開放する）",
-        caution: "高電圧バッテリーは前席床下付近に搭載。80系と90系で12Vバッテリー位置が前後逆になる点に注意。",
-        plugNote: "【原則操作非推奨】前席下カバー内。12V遮断で対応。",
-        pins: [P("12V",55,48,"【12V補機バッテリー】現行90系はエンジンルーム内（※旧80系はラゲッジ床下）。"), P("HV",90,120,"【高電圧バッテリー】前席フロア下に配置。")]
+        id: "noah_voxy", maker: "トヨタ / LEXUS", cat: "HV",
+        name: "ノア / ヴォクシーHV（90系・80系）", years: "2014年〜 / ZWR90・95・ZWR80",
+        codes: ["ZWR90","ZWR95","ZWR80"], waitSec: 90,
+        bat: "【現行90系】エンジンルーム内\n【旧80系・エスクァイア】荷室床下カバー内",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（前席下カバー内）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：前席（1列目）フロア床下に搭載\n・80系と90系で12V位置が前後逆になる点に注意",
+        other: "・12V遮断前に電動スライドドアを開放推奨\n・スズキOEM：ランディ(ZWR90系)共通",
+        pins: [P("12V",55,48,"12V電池：90系はエンジンルーム（※80系は荷室床下）"), P("HV",90,120,"高電圧電池：前席フロア下")]
       },
       {
-        id: "alphard", maker: "トヨタ/LEXUS", cat: "HV/PHEV",
-        name: "アルファード / ヴェルファイア HV（40系/30系）", years: "2011年〜 / AAHH4#・AYH30W・ATH20W",
-        kw: "あるふぁーど ゔぇるふぁいあ レクサスLM エスティマHV AHR20", waitSec: 90,
-        battery12v: "ラゲッジルーム左側面（助手席側）カバー内（※旧20系の一部は前席コンソール下）",
-        subCutoff: "エンジンルーム内IGCT系ヒューズ抜去 ＋ ラゲッジ左側の12Vマイナス端子離脱",
-        caution: "12V遮断で電動スライドドア・パワーシートが停止するため、救出空間確保のシート移動は可能な限り遮断前に実施する。",
-        plugNote: "【原則操作非推奨】前席〜中央フロア下。12V遮断で対応。",
-        pins: [P("12V",44,224,"【12V補機バッテリー】ラゲッジ左側面（助手席側）カバー内。"), P("HV",90,132,"【高電圧バッテリー】車両中央〜前席フロア下（PHEVは床下大容量）。")]
+        id: "alphard", maker: "トヨタ / LEXUS", cat: "HV / PHEV",
+        name: "アルファード / ヴェルファイアHV / LM", years: "2011年〜 / AAHH4#・AYH30・ATH20",
+        codes: ["AAHH40","AAHH45","AAHP45","AYH30","ATH20","AHR20","TAWH15"], waitSec: 90,
+        bat: "荷室 左側面（助手席側）カバー内",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（前席〜中央フロア下）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：前席〜中央フロア下（PHEVは床下全面）\n・12V遮断で電動スライドドア・電動シートが停止",
+        other: "・救出空間確保の電動シート移動は12V遮断前に実施\n・旧20系の一部は前席コンソール下12V配置あり",
+        pins: [P("12V",44,218,"12V電池：荷室左側面カバー内"), P("HV",90,132,"高電圧電池：中央〜前席フロア下")]
       },
       {
-        id: "corolla_ch_r", maker: "トヨタ/LEXUS", cat: "HV",
-        name: "カローラ系HV（210系）/ カローラクロス / C-HR", years: "2016年〜 / ZWE21#・ZVG1#・ZYX1#",
-        kw: "かろーら ツーリング スポーツ クロス C-HR UX レクサスUX プロボックスHV NHP160", waitSec: 90,
-        battery12v: "エンジンルーム内（※プロボックスHV/サクシードHV NHP160のみラゲッジ左側面カバー内）",
-        subCutoff: "起動スイッチOFF ＋ エンジンルーム内12Vマイナス端子離脱",
-        caution: "高電圧バッテリーは後部座席座面下。カローラアクシオ/フィールダー(NKE165)のみ12Vが右後席下にあるため区別。",
-        plugNote: "【原則操作非推奨】後席座面下。12V遮断で対応。",
-        pins: [P("12V",55,48,"【12V補機バッテリー】エンジンルーム内（プロボックスHVはラゲッジ左）。"), P("HV",90,174,"【高電圧バッテリー】後部座席座面下。")]
+        id: "corolla_chr", maker: "トヨタ / LEXUS", cat: "HV",
+        name: "カローラ系HV / カローラクロス / C-HR", years: "2016年〜 / ZWE21#・ZVG1#・ZYX1#",
+        codes: ["ZWE211","ZWE213","ZWE214","ZWE215","ZWE219","ZVG11","ZVG13","ZVG15","ZVG16","ZYX10","ZYX11","NHP160","MZAH10","MZAH15"], waitSec: 90,
+        bat: "エンジンルーム内（※プロボックスHV NHP160のみ荷室左側）",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（後席座面下）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：後部座席の座面下\n・床下中央のオレンジ配線は切断厳禁",
+        other: "・レクサスUX(MZAH1#)もエンジンルーム内12V配置（一部荷室仕様は救援端子利用）",
+        pins: [P("12V",55,48,"12V電池：エンジンルーム内"), P("HV",90,170,"高電圧電池：後席座面下")]
       },
       {
-        id: "harrier_rav4", maker: "トヨタ/LEXUS", cat: "HV/PHEV",
-        name: "ハリアー / RAV4 HV・PHEV / レクサスNX・RX", years: "2017年〜 / AXUH8#・AXAH5#・AXAP54",
-        kw: "はりあー らぶふぉー RAV4 PHV NX RX クラウンクロスオーバー スポーツ エステート ランクルHV", waitSec: 90,
-        battery12v: "ラゲッジルーム右側（運転席側）サイドカバー内（※旧60系ハリアー・ランクル300HVはラゲッジ左側）",
-        subCutoff: "エンジンルーム内ヒューズ抜去 ＋ ラゲッジ右側の12Vマイナス端子離脱",
-        caution: "HV車は後席座面下、PHEV車（RAV4 PHV等）はフロア床下中央に大容量リチウムイオン電池を搭載。",
-        plugNote: "【原則操作非推奨】後席下または床下。12V遮断を優先。",
-        pins: [P("12V",140,222,"【12V補機バッテリー】ラゲッジ右側カバー内（※旧60系ハリアーは左側）。"), P("HV",90,162,"【高電圧バッテリー】後席下（PHEVは床下全面付近）。")]
+        id: "harrier_rav4", maker: "トヨタ / LEXUS", cat: "HV / PHEV",
+        name: "ハリアー / RAV4 / NX / RX", years: "2017年〜 / AXUH8#・AXAH5#・AXAP54",
+        codes: ["AXUH80","AXUH85","AXUP85","AXAH52","AXAH54","AXAP54","AVU65","AZUH10","AAZH20","AAZH25","AAZH26","TALH17","AALH16"], waitSec: 90,
+        bat: "荷室 右側（運転席側）カバー内（※旧60系ハリアーは荷室左側）",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（12V遮断で対応）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：HVは後席下、PHEVはフロア床下全面\n・床下オレンジ配線および電池パック切断厳禁",
+        other: "・電欠でバックドア開扉不能時はエンジンルーム内「IGCT」ヒューズ抜去または救援端子給電",
+        pins: [P("12V",140,218,"12V電池：荷室右側カバー内"), P("HV",90,160,"高電圧電池：後席下（PHEVは床下大容量）")]
       },
       {
-        id: "crown_camry", maker: "トヨタ/LEXUS", cat: "HV/PHEV",
-        name: "クラウン（セダン・220/210系）/ カムリ / ES・IS・LS", years: "2012年〜 / AZSH32・AZSH20・AWS210・AXVH70",
-        kw: "くらうん かむり セダン クロスオーバー レクサス ES IS LS GS SAI", waitSec: 90,
-        battery12v: "トランク内カバー下：【現行セダンHV】中央床下 ／ 【クロスオーバー・カムリ】右側 ／ 【旧210・220系】左側",
-        subCutoff: "トランク開扉不能時はエンジンルーム内ヒューズBOXの救援端子給電で解錠するか、IGCTヒューズを抜去",
-        caution: "セダン系は後席背もたれ後方〜トランク前方床下に高電圧バッテリーを搭載。追突変形時の短絡に注意。",
-        plugNote: "【原則操作非推奨】トランク内または後席裏。12V遮断で対応。",
-        pins: [P("12V",90,230,"【12V補機バッテリー】トランクルーム内（年式により右・左・中央床下）。"), P("HV",90,190,"【高電圧バッテリー】後席後方〜トランク前方床下。")]
+        id: "crown_camry", maker: "トヨタ / LEXUS", cat: "HV / PHEV",
+        name: "クラウン各車 / カムリ / ES・IS・LS", years: "2012年〜 / AZSH・AWS21#・AXVH7#",
+        codes: ["AZSH32","AZSH35","AZSH36","AZSH37","AZSH38","TZSH35","AZSH20","AZSH21","GWS224","AWS210","AWS211","AXVH70","AXVH75","AXZH10","AXZH11","AVE30","AVE35","GVF50","GVF55"], waitSec: 90,
+        bat: "トランク内カバー下（クロスオーバー/カムリ：右、現行セダン：中央床下、旧210/220系：左）",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（12V遮断で対応）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：後席背もたれ裏〜トランク前方床下（スポーツ/エステートPHEVは床下）",
+        other: "・トランク開扉不能時はエンジンルーム内ヒューズBOXの「IGCT」ヒューズを抜去",
+        pins: [P("12V",90,224,"12V電池：トランク内（右・左・中央床下）"), P("HV",90,188,"高電圧電池：後席後方〜床下")]
       },
       {
-        id: "bz4x_solterra", maker: "トヨタ/LEXUS", cat: "EV",
-        name: "bZ4X / レクサスRZ（スバル ソルテラ共通）", years: "2022年〜 / XEAM10・YEAM15",
-        kw: "びーぜっと そるてら レクサスRZ UX300e EV", waitSec: 90,
-        battery12v: "フロントモータールーム（ボンネット）内",
-        subCutoff: "起動スイッチOFF ＋ モータールーム内12Vマイナス端子離脱",
-        caution: "前後車軸間のフロア床下全面が大型高電圧バッテリーパック。サイドシル深部切断・床下突き上げ厳禁。",
-        plugNote: "通常救助でのサービスプラグ操作不要（12V遮断でメインリレー開放）。",
-        pins: [P("12V",55,48,"【12V補機バッテリー】フロントモータールーム内。"), P("HV",90,145,"【大容量EVバッテリー】ホイールベース間の床下全面。")]
+        id: "bz4x", maker: "トヨタ / LEXUS", cat: "EV",
+        name: "bZ4X / レクサスRZ", years: "2022年〜 / XEAM10・YEAM15",
+        codes: ["XEAM10","YEAM15","EB35"], waitSec: 90,
+        bat: "フロントモータールーム（ボンネット）内",
+        plugTag: "操作不要", plugWarn: false,
+        plug: "通常救助でのプラグ離脱不要（12Vマイナス離脱でメインリレー開放）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・大容量EV電池：前後車軸間のフロア床下全面\n・サイドシル深部切断・床下ジャッキ突き上げ厳禁",
+        other: "・スバル ソルテラ共通構造",
+        pins: [P("12V",55,48,"12V電池：ボンネット内"), P("HV",90,145,"EV電池：ホイールベース間床下全面")]
       },
       {
-        id: "mirai_fcev", maker: "トヨタ/LEXUS", cat: "FCEV",
-        name: "MIRAI（ミライ）/ クラウン セダン FCEV", years: "2014年〜 / JPD20・JPD10・KZSM30",
-        kw: "みらい 水素 燃料電池車 FCEV クラウンFCEV", waitSec: 90,
-        battery12v: "トランクルーム右側（運転席側）カバー内",
-        subCutoff: "起動スイッチOFF ＋ トランク右側12Vマイナス端子離脱（電源OFF連動で高圧水素タンク元弁が自動閉鎖）",
-        caution: "床下に70MPa高圧水素タンク（2〜3本）と後席裏に高電圧電池を搭載。水素火炎は昼間視認困難なため熱気・検知器で確認。",
-        plugNote: "床下の高圧水素配管およびオレンジ配線の双方とも切断厳禁。",
-        pins: [P("12V",140,224,"【12V補機バッテリー】トランク右側カバー内。"), P("H2",90,145,"【70MPa高圧水素タンク】フロア中央〜後席床下に複数搭載。切断・加熱厳禁。"), P("HV",90,192,"【高電圧バッテリー】後席背もたれ後方付近。")]
+        id: "mirai", maker: "トヨタ / LEXUS", cat: "FCEV(水素)",
+        name: "MIRAI / クラウン セダン FCEV", years: "2014年〜 / JPD20・JPD10・KZSM30",
+        codes: ["JPD20","JPD10","KZSM30"], waitSec: 90,
+        bat: "トランクルーム 右側（運転席側）カバー内",
+        plugTag: "操作不要", plugWarn: false,
+        plug: "12V遮断および電源OFF連動で高圧水素元弁も自動閉鎖",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・床下に70MPa高圧水素タンク、後席裏に高電圧電池\n・水素火炎は昼間無色で見えないため熱気・音・検知器で確認",
+        other: "・高圧水素配管およびオレンジ配線の両方とも切断厳禁",
+        pins: [P("12V",140,220,"12V電池：トランク右側カバー内"), P("H2",90,145,"水素タンク：フロア中央〜後席床下"), P("HV",90,190,"高電圧電池：後席背もたれ裏")]
+      },
+
+      // ホンダ
+      {
+        id: "honda_compact", maker: "ホンダ", cat: "HV",
+        name: "フィット / ヴェゼル / フリード e:HEV", years: "2013年〜 / GR・RV・GT・GP・RU・GB系",
+        codes: ["GR3","GR4","GR6","GR8","RV5","RV6","GT5","GT6","GT7","GT8","GP5","GP6","GP7","GP8","RU3","RU4","GB7","GB8","ZE4"], waitSec: 90,
+        bat: "エンジンルーム（ボンネット）内",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（12Vマイナス離脱でコンタクタ開放）",
+        key: "パワーモードOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：フィット/ヴェゼルは荷室床下、フリードは1〜2列目床下",
+        other: "・フリードは12V遮断前に電動スライドドアを開放推奨",
+        pins: [P("12V",55,48,"12V電池：エンジンルーム内"), P("HV",90,198,"高電圧電池：荷室床下（フリードは客室床下）")]
       },
       {
-        id: "honda_compact_ehev", maker: "ホンダ", cat: "HV",
-        name: "フィット / ヴェゼル / フリード e:HEV", years: "2020年〜 / GR3〜8・RV5/6・GT5〜8",
-        kw: "ふぃっと ゔぇぜる ふりーど インサイト シャトル グレイス ジェイド e:HEV", waitSec: 90,
-        battery12v: "エンジンルーム（ボンネット）内",
-        subCutoff: "パワーモードOFF ＋ スマートキー隔離後、エンジンルーム内12Vマイナス端子離脱",
-        caution: "高電圧バッテリーは【フィット・ヴェゼル：荷室床下】、【フリード：1〜2列目床下付近】に搭載。",
-        plugNote: "【原則操作非推奨】荷室床下等のリッド内。12V遮断でコンタクタ開放。",
-        pins: [P("12V",55,48,"【12V補機バッテリー】エンジンルーム内。"), P("HV",90,202,"【高電圧バッテリー】荷室フロア下（フリードは客室フロア床下）。")]
-      },
-      {
-        id: "honda_mid_ehev", maker: "ホンダ", cat: "HV",
-        name: "ステップワゴン / シビック / ZR-V / アコード e:HEV", years: "2020年〜 / RP8・FL4・RZ4/6・CY2",
-        kw: "すてっぷわごん しびっく アコード オデッセイ CR-V ZR-V プレリュード e:HEV", waitSec: 90,
-        battery12v: "エンジンルーム内（一部セダン等で荷室配置の場合はエンジンルーム内ヒューズBOXで遮断可）",
-        subCutoff: "パワーモードOFF ＋ 12Vバッテリーマイナス端子離脱",
-        caution: "高電圧バッテリーは【ステップワゴン・オデッセイ：1列目床下】、【シビック・アコード：後席座面下】、【ZR-V：荷室床下】。",
-        plugNote: "【原則操作非推奨】通常救助は12Vマイナス離脱で高電圧遮断。",
-        pins: [P("12V",55,48,"【12V補機バッテリー】エンジンルーム内。"), P("HV",90,140,"【高電圧バッテリー】ミニバンは前席床下、セダンは後席下、SUVは荷室床下。")]
+        id: "honda_mid", maker: "ホンダ", cat: "HV",
+        name: "ステップワゴン / シビック / ZR-V / アコード", years: "2016年〜 / RP8・FL4・RZ4/6・CY2・RC4",
+        codes: ["RP8","RP5","FL4","RZ4","RZ6","CY2","CR7","CV3","RC4","RT5","RT6"], waitSec: 90,
+        bat: "エンジンルーム内",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（12V遮断で対応）",
+        key: "パワーモードOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：ステップワゴン/オデッセイは1列目床下、シビック/アコードは後席下、ZR-Vは荷室床下",
+        other: "・一部セダン等で12Vが荷室にある場合はエンジンルーム内ヒューズBOXで遮断",
+        pins: [P("12V",55,48,"12V電池：エンジンルーム内"), P("HV",90,142,"高電圧電池：前席下(ミニバン)／後席下(セダン)／荷室(SUV)")]
       },
       {
         id: "honda_ev", maker: "ホンダ", cat: "EV",
         name: "N-VAN e: / N-ONE e: / Honda e", years: "2020年〜 / JJ3・ZC7",
-        kw: "えぬばん N-VAN EV 軽バン 電気自動車 ホンダe", waitSec: 90,
-        battery12v: "フロントモータールーム（ボンネット）内",
-        subCutoff: "パワーモードOFF ＋ フロント内12Vバッテリーマイナス端子離脱",
-        caution: "荷室・客室フロア床下全面に薄型高電圧バッテリーを搭載。サイドシル下端やフロアの切断・突き上げ厳禁。",
-        plugNote: "12V遮断により高電圧コンタクタが開放。",
-        pins: [P("12V",58,46,"【12V補機バッテリー】フロントボンネット内。"), P("HV",90,148,"【高電圧バッテリー】フロア床下全面に搭載。")]
+        codes: ["JJ3","ZC7"], waitSec: 90,
+        bat: "フロントモータールーム（ボンネット）内",
+        plugTag: "操作不要", plugWarn: false,
+        plug: "12Vマイナス離脱により高電圧コンタクタ開放",
+        key: "パワーモードOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：客室〜荷室フロア床下全面\n・サイドシル下端およびフロアの切断・突き上げ厳禁",
+        other: "・外観が軽商用バン（N-VAN）でも床下高電圧配線あり",
+        pins: [P("12V",58,46,"12V電池：フロントボンネット内"), P("HV",90,148,"EV電池：フロア床下全面")]
       },
       {
-        id: "honda_nbox_gas", maker: "ホンダ", cat: "非HV判別",
-        name: "N-BOX / N-WGN / タント等（純ガソリン確認用）", years: "全世代 / JF1〜6・JH1〜4・LA650S",
-        kw: "えぬぼっくす NBOX NWGN タント ムーヴ キャンバス ※HV誤認防止用", waitSec: 60,
-        battery12v: "エンジンルーム内（通常の12V鉛バッテリーのみ）",
-        subCutoff: "N-BOXおよびダイハツ軽乗用（タント・ムーヴ等）に高電圧HV仕様は存在しないため、通常の12Vマイナス離脱のみで完了",
-        caution: "高電圧オレンジ配線なし。電動スライドドア開放後、SRSエアバッグ誤作動防止のため12V遮断し約60秒待機。",
-        plugNote: "非搭載（純ガソリン車）。",
-        pins: [P("12V",58,48,"【12V鉛バッテリー】エンジンルーム内。マイナス端子離脱のみ。"), P("SRS",38,132,"【SRSエアバッグ】ピラー内インフレーター位置に注意。")]
+        id: "honda_nbox", maker: "ホンダ", cat: "純ガソリン確認",
+        name: "N-BOX / N-WGN（HV設定なし・確認用）", years: "全世代 / JF1〜6・JH1〜4",
+        codes: ["JF1","JF2","JF3","JF4","JF5","JF6","JH1","JH2","JH3","JH4"], waitSec: 60,
+        bat: "エンジンルーム内（通常の鉛12Vバッテリーのみ）",
+        plugTag: "非搭載", plugWarn: false,
+        plug: "純ガソリン車のため高電圧電池・サービスプラグなし",
+        key: "エンジンスイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧配線なし（HV誤認による探索ロス防止用）\n・ピラー内SRSエアバッグインフレーターに注意",
+        other: "・電動スライドドア開放後、12Vマイナス離脱で約60秒待機",
+        pins: [P("12V",58,48,"12V電池：エンジンルーム内"), P("SRS",38,132,"SRS：ピラー内インフレーター注意")]
+      },
+
+      // 日産
+      {
+        id: "note_epower", maker: "日産", cat: "HV(e-POWER)",
+        name: "ノート / オーラ / キックス e-POWER", years: "2016年〜 / E13・FE13・HE12・P15",
+        codes: ["E13","SNE13","FE13","FSNE13","HE12","SNE12","P15","SNP15"], waitSec: 180,
+        bat: "荷室 床下ボード内（※旧E12の一部仕様はエンジンルーム内）",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（前席コンソール後方床下）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：前席（運転席・助手席）の座面真下に搭載\n・前席サイドシル・フロア切断時は特に注意",
+        other: "・放電待機目安：約3分（180秒）",
+        pins: [P("12V",90,220,"12V電池：荷室床下ボード内"), P("HV",90,118,"高電圧電池：前席座面の真下")]
       },
       {
-        id: "note_epower", maker: "日産", cat: "HV",
-        name: "ノート / オーラ / キックス e-POWER", years: "2016年〜 / E13・SNE13・FE13・HE12・P15",
-        kw: "のーと おーら きっくす note aura kicks e-POWER", waitSec: 180,
-        battery12v: "ラゲッジルーム床下中央ボード下（※旧E12の一部仕様でエンジンルーム配置あり）",
-        subCutoff: "起動スイッチOFF ＋ スマートキー隔離後、ラゲッジ床下の12Vマイナス端子離脱",
-        caution: "e-POWERの高電圧バッテリーは【前席（運転席・助手席）真下】に搭載。前席サイドシル・フロア切断時は特に注意。",
-        plugNote: "【原則操作非推奨】前席コンソール後方床下。12V遮断で対応。",
-        pins: [P("12V",90,224,"【12V補機バッテリー】ラゲッジルーム床下ボード内。"), P("HV",90,118,"【高電圧バッテリー】前席（運転席・助手席）座面床下に搭載。")]
+        id: "serena_epower", maker: "日産", cat: "HV(e-POWER)",
+        name: "セレナ e-POWER（C28 / 旧C27）", years: "2018年〜 / GFC28・HFC27・HC27",
+        codes: ["GFC28","GFNC28","GC28","GNC28","HFC27","HC27"], waitSec: 180,
+        bat: "エンジンルーム内（※2個搭載車は両方のマイナス端子を離脱）",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（前席フロア下カバー内）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：1列目シート床下に搭載\n・電動スライドドアは12V遮断前に開放する",
+        other: "・旧C27はエンジンルーム内に12V鉛電池が2個、現行C28は鉛＋リチウムサブ電池構成",
+        pins: [P("12V",55,48,"12V電池：エンジンルーム内（複数時は両方離脱）"), P("HV",90,120,"高電圧電池：1列目シート床下")]
       },
       {
-        id: "serena_epower", maker: "日産", cat: "HV",
-        name: "セレナ e-POWER（現行C28 / 旧C27）", years: "2018年〜 / GFC28・HFC27・HC27",
-        kw: "せれな serena ミニバン ランディ", waitSec: 180,
-        battery12v: "エンジンルーム内（※サブバッテリー併設仕様はエンジンルーム内の鉛端子を確実に離脱、2個搭載車は両方離脱）",
-        subCutoff: "スイッチOFF ＋ エンジンルーム内の12Vバッテリー（複数搭載時は両方）マイナス端子離脱",
-        caution: "高電圧駆動用バッテリーは1列目シート床下に搭載。電動スライドドア開放は12V遮断前に実施。",
-        plugNote: "【原則操作非推奨】前席フロア下カバー内。通常救助では操作不要。",
-        pins: [P("12V",55,48,"【12V補機バッテリー】エンジンルーム内（複数搭載時は両方マイナス離脱）。"), P("HV",90,120,"【高電圧バッテリー】1列目シート床下に搭載。")]
+        id: "xtrail_epower", maker: "日産", cat: "HV(e-POWER)",
+        name: "エクストレイル（T33 / 旧T32 HV）", years: "2015年〜 / T33・SNT33・HT32",
+        codes: ["T33","SNT33","HT32","HNT32","HV37","HNV37","HY51"], waitSec: 180,
+        bat: "荷室 フロアボード下",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（12V遮断で高電圧リレー開放）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：現行T33は前席床下、旧T32 HVは荷室前方床下",
+        other: "・電欠でバックドア開扉不能時はエンジンルーム内救援端子から給電可",
+        pins: [P("12V",90,220,"12V電池：荷室床下"), P("HV",90,124,"高電圧電池：現行T33は前席床下")]
       },
       {
-        id: "xtrail_epower", maker: "日産", cat: "HV",
-        name: "エクストレイル e-POWER（T33）/ 旧T32 HV", years: "2015年〜 / T33・SNT33・HT32",
-        kw: "えくすとれいる x-trail SUV スカイラインHV フーガHV シーマHV", waitSec: 180,
-        battery12v: "ラゲッジルーム（荷室）フロアボード下",
-        subCutoff: "スイッチOFF ＋ ラゲッジ床下の12Vマイナス端子離脱",
-        caution: "現行T33の高電圧バッテリーは前席床下に搭載（旧T32 HVはラゲッジ前方床下）。",
-        plugNote: "【原則操作非推奨】12V遮断で高電圧リレー開放。",
-        pins: [P("12V",90,224,"【12V補機バッテリー】ラゲッジルーム床下。"), P("HV",90,124,"【高電圧バッテリー】現行T33は前席床下（旧T32は後席後方）。")]
-      },
-      {
-        id: "sakura_ekev", maker: "日産", cat: "EV",
-        name: "サクラ（日産）/ eKクロス EV（三菱）", years: "2022年〜 / B6AW・B5AW",
-        kw: "さくら ekくろす 軽EV 電気自動車 sakura", waitSec: 180,
-        battery12v: "フロントモータールーム（ボンネット）内",
-        subCutoff: "起動スイッチOFF ＋ ボンネット内の12V鉛バッテリーマイナス端子離脱",
-        caution: "軽自動車規格ながら約350Vの高電圧電池を客室フロア床下全面に搭載。床下オレンジ配線・バッテリーパック切断厳禁。",
-        plugNote: "通常救助では12V遮断で対応。",
-        pins: [P("12V",58,46,"【12V補機バッテリー】ボンネット（モータールーム）内。"), P("HV",90,145,"【高電圧EVバッテリー】客室フロア床下全面に搭載。")]
+        id: "sakura", maker: "日産", cat: "軽EV",
+        name: "サクラ（軽EV）", years: "2022年〜 / B6AW",
+        codes: ["B6AW"], waitSec: 180,
+        bat: "フロントモータールーム（ボンネット）内",
+        plugTag: "操作不要", plugWarn: false,
+        plug: "通常救助では離脱不要（12Vマイナス離脱で対応）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・軽自動車ながら約350V高電圧電池を客室床下全面に搭載\n・床下オレンジ配線およびフロア切断厳禁",
+        other: "・三菱 eKクロスEV（B5AW）と同一構造",
+        pins: [P("12V",58,46,"12V電池：ボンネット内"), P("HV",90,145,"EV電池：客室フロア床下全面")]
       },
       {
         id: "leaf_ariya", maker: "日産", cat: "EV",
-        name: "リーフ（ZE1/ZE0）/ アリア（FE0）", years: "2010年〜 / ZE1・ZE0・AZE0・FE0",
-        kw: "りーふ ありあ leaf ariya e-NV200 電気自動車", waitSec: 180,
-        battery12v: "フロントモータールーム（ボンネット）内",
-        subCutoff: "起動スイッチOFF ＋ ボンネット内の12Vマイナス端子離脱",
-        caution: "前後車軸間のフロア床下全面に大容量リチウムイオン電池を搭載。サイドシル内側・フロア突き上げ厳禁。",
-        plugNote: "【最終手段のみ】リーフは後席足元中央フロア下カバー内（通常は12V遮断）。",
-        pins: [P("12V",55,48,"【12V補機バッテリー】ボンネット内。"), P("HV",90,145,"【大容量EVバッテリー】客室床下全面に配置。")]
+        name: "リーフ / アリア", years: "2010年〜 / ZE1・ZE0・FE0",
+        codes: ["ZE1","ZE0","AZE0","FE0","SNFE0","ME0"], waitSec: 180,
+        bat: "フロントモータールーム（ボンネット）内",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "原則12V遮断で対応（リーフ最終手段のみ後席足元中央カバー内）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・大容量EV電池：ホイールベース間の床下全面\n・サイドシル深部切断・床下突き上げ厳禁",
+        other: "・e-NV200(ME0)もボンネット内12V遮断・床下EV電池配置",
+        pins: [P("12V",55,48,"12V電池：ボンネット内"), P("HV",90,145,"EV電池：客室床下全面")]
       },
+
+      // 三菱
       {
-        id: "outlander_phev", maker: "三菱", cat: "HV/PHEV",
+        id: "outlander", maker: "三菱", cat: "PHEV",
         name: "アウトランダーPHEV / エクリプスクロスPHEV", years: "2013年〜 / GN0W・GG2W・GG3W・GL3W",
-        kw: "あうとらんだー えくりぷすくろす PHEV", waitSec: 120,
-        battery12v: "ラゲッジ内：【現行GN0W】右側面（運転席側）カバー内 ／ 【旧GG系・エクリプスクロス】荷室床下ボード内",
-        subCutoff: "スイッチOFF ＋ ラゲッジ内の12Vマイナス端子離脱（※外部充電中であれば先に充電コネクタを抜去）",
-        caution: "大容量駆動用バッテリーを1〜2列目フロア床下全面に搭載。指定ジャッキポイント以外への床下負荷・穿孔厳禁。",
-        plugNote: "【原則操作非推奨】室内フロア下カバー内。12V遮断で対応。",
-        pins: [P("12V",138,224,"【12V補機バッテリー】現行GN0Wはラゲッジ右側面カバー内（旧GG系は荷室床下）。"), P("HV",90,145,"【大容量PHEVバッテリー】客室フロア床下全面。")]
+        codes: ["GN0W","GG2W","GG3W","GL3W"], waitSec: 120,
+        bat: "【現行GN0W】荷室 右側面カバー内\n【旧GG系・エクリプスクロス】荷室床下ボード内",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（室内フロア下カバー内）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・大容量PHEV電池：1〜2列目フロア床下全面\n・指定ジャッキポイント以外への床下負荷・穿孔厳禁",
+        other: "・外部充電中の事故時は必ず先に車体側の充電コネクタを抜去",
+        pins: [P("12V",138,220,"12V電池：荷室右側面(GN0W)／荷室床下(旧型)"), P("HV",90,145,"PHEV電池：客室フロア床下全面")]
       },
       {
-        id: "minicab_ev", maker: "三菱", cat: "EV",
-        name: "ミニキャブEV（旧ミーブ）/ クリッパーEV", years: "2011年〜 / U68V・U67V・ZAA-U68V",
-        kw: "みにきゃぶ クリッパーEV 軽バン 郵便車 宅配 商用EV i-MiEV アイミーブ", waitSec: 120,
-        battery12v: "フロントボンネット（フロントパネル）内",
-        subCutoff: "キースイッチOFF ＋ フロントパネル内の12Vマイナス端子離脱",
-        caution: "配送等で多数稼働する軽商用EV。外観が軽バンでも荷室・前席床下中央に高電圧電池とオレンジ配線を搭載。",
-        plugNote: "【最終手段】前席シート下付近カバー内（通常は12V遮断）。",
-        pins: [P("12V",58,45,"【12V補機バッテリー】フロントパネル内。"), P("HV",90,148,"【高電圧EVバッテリー】キャビン〜荷室フロア床下。")]
+        id: "ek_ev_minicab", maker: "三菱", cat: "軽EV",
+        name: "eKクロスEV / ミニキャブEV / i-MiEV", years: "2009年〜 / B5AW・U68V・U67V・HA3W",
+        codes: ["B5AW","U68V","U67V","HA3W","HA4W"], waitSec: 120,
+        bat: "フロントボンネット（フロントパネル）内",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では12Vマイナス離脱で対応",
+        key: "起動スイッチ（キー）OFF → キーを5m以上離隔",
+        caution: "・高電圧EV電池：客室〜荷室フロア床下全面\n・郵便・宅配の軽バン（ミニキャブEV/クリッパーEV）も床下高電圧あり",
+        other: "・日産クリッパーEV（U68V系）共通",
+        pins: [P("12V",58,46,"12V電池：フロントボンネット内"), P("HV",90,148,"EV電池：客室〜荷室床下")]
+      },
+
+      // スズキ（OEM含）
+      {
+        id: "suzuki_kei", maker: "スズキ（OEM含）", cat: "マイルドHV",
+        name: "スペーシア / ハスラー / ワゴンR / OEM軽各車", years: "2014年〜 / MK・MR・MH・HA・B44・B34系",
+        codes: ["MK53S","MK54S","MK94S","MK42S","MR52S","MR92S","MR41S","MH55S","MH85S","MH95S","MX81S","MX91S","HA36S","HA37S","HA97S","B44A","B45A","B47A","B48A","B44W","B45W","B47W","B48W","B34A","B35A","B37A","B38A","B34W","B35W","B37W","B38W","MM53S","MM54S","MM94S","MS52S","MS92S","MJ55S","MJ95S"], waitSec: 90,
+        bat: "エンジンルーム内の鉛12Vバッテリー（マイナス端子離脱）",
+        plugTag: "非搭載", plugWarn: false,
+        plug: "定格12VマイルドHVのためサービスプラグ非搭載",
+        key: "エンジンスイッチOFF → スマートキーを5m以上離隔",
+        caution: "・【助手席座面下】にリチウムイオン電池パック搭載\n・オレンジ配線がなくても助手席下の圧潰・切断による発火に注意",
+        other: "・日産ルークス/デイズ、三菱デリカミニ/eK、マツダフレア系も同構造",
+        pins: [P("12V",58,46,"鉛12V電池：エンジンルーム内"), P("Li-ion",56,124,"サブ電池：助手席座面下（破損厳禁）")]
       },
       {
-        id: "suzuki_kei_mhv", maker: "スズキ", cat: "マイルドHV",
-        name: "スズキ軽マイルドHV全般（スペーシア/ハスラー/ワゴンR等）", years: "2014年〜 / MK53/54/94・MR52/92・MH55/85/95",
-        kw: "すぺーしあ はすらー わごんR アルト ラパン スマイル ルークス デイズ デリカミニ eKスペース フレア キャロル B44 B34", waitSec: 90,
-        battery12v: "エンジンルーム内の鉛12Vバッテリー（※助手席座面下に12Vリチウムイオンサブ電池を併設）",
-        subCutoff: "スイッチOFF ＋ エンジンルーム内の鉛12Vマイナス端子離脱（ボンネット裏に電池配置ラベルあり）",
-        caution: "【日産ルークス/デイズ・三菱デリカミニ/eK・マツダフレア系共通】助手席座面下のリチウム電池パック圧潰・切断による発煙・出火に注意。",
-        plugNote: "サービスプラグ非搭載（定格12Vマイルドハイブリッド）。",
-        pins: [P("12V",58,46,"【メイン鉛12Vバッテリー】エンジンルーム内。マイナス端子離脱。"), P("Li-ion",56,124,"【サブ電池（要注意）】助手席座面下にリチウムイオン電池パック搭載。破損厳禁。")]
+        id: "suzuki_compact", maker: "スズキ（OEM含）", cat: "HV / マイルドHV",
+        name: "ソリオ / スイフト / フロンクス / クロスビー", years: "2015年〜 / MA36/37/46/47・ZC・WDB3S",
+        codes: ["MA36S","MA37S","MA46S","MA47S","ZC53S","ZD53S","ZC83S","ZCEDS","ZDEDS","WDB3S","WEB3S","MN71S","MB36S","MB37S","MB46S"], waitSec: 90,
+        bat: "エンジンルーム内の鉛12Vバッテリー",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "マイルドHVは非搭載。フルHV仕様(MA46/47等)も12V遮断で対応",
+        key: "エンジンスイッチOFF → スマートキーを5m以上離隔",
+        caution: "・助手席座面下に12Vリチウム電池搭載\n・フルHV仕様（ソリオ/スイフトの一部）は荷室床下に高電圧電池あり",
+        other: "・三菱 デリカD:2（MB36/37/46S）共通",
+        pins: [P("12V",58,48,"鉛12V電池：エンジンルーム内"), P("Li-ion",56,124,"サブ電池：助手席座面下"), P("HV",90,206,"高電圧電池：フルHV仕様のみ荷室床下")]
       },
+
+      // ダイハツ
       {
-        id: "suzuki_compact_hv", maker: "スズキ", cat: "HV/マイルドHV",
-        name: "ソリオ / スイフト / フロンクス / クロスビー", years: "2015年〜 / MA36/37/46/47・ZC53/83/EDS・WDB3S",
-        kw: "そりお すいふと ふろんくす くろすびー イグニス デリカD:2 三菱OEM", waitSec: 90,
-        battery12v: "エンジンルーム内の鉛12Vバッテリー",
-        subCutoff: "スイッチOFF ＋ エンジンルーム内の鉛12Vマイナス端子離脱",
-        caution: "マイルドHV車は助手席下に12Vリチウム電池搭載。ソリオ/スイフトのストロングHV仕様（MA46/47等）は荷室床下に高電圧電池とオレンジ配線も搭載。",
-        plugNote: "ストロングHV仕様も通常救助では12Vマイナス離脱で遮断。",
-        pins: [P("12V",58,48,"【メイン鉛12Vバッテリー】エンジンルーム内。"), P("Li-ion",56,124,"【マイルドHV用電池】助手席座面下。"), P("HV",90,210,"【ストロングHV仕様のみ】荷室床下に高電圧バッテリーあり。")]
-      },
-      {
-        id: "rocky_raize_hv", maker: "ダイハツ", cat: "HV",
+        id: "rocky_raize", maker: "ダイハツ", cat: "HV",
         name: "ロッキー / ライズ（トヨタ）/ レックス HV", years: "2021年〜 / A202S・A202A",
-        kw: "ろっきー らいず れっくす e-SMART ハイブリッド ダイハツ トヨタ スバル", waitSec: 90,
-        battery12v: "ラゲッジルーム（荷室）床下デッキボード下（※ガソリン仕様と異なり後方に配置）",
-        subCutoff: "起動スイッチOFF ＋ ラゲッジ床下の12Vマイナス端子離脱",
-        caution: "高電圧リチウムイオン電池は後部座席（左後席〜中央）座面下に搭載。後席フロア下のオレンジ配線に注意。",
-        plugNote: "【原則操作非推奨】後席座面下カバー内。通常は12V遮断で対応。",
-        pins: [P("12V",90,225,"【12V補機バッテリー】ラゲッジルーム床下。"), P("HV",76,172,"【高電圧バッテリー】後部座席座面下に搭載。")]
+        codes: ["A202S","A202A"], waitSec: 90,
+        bat: "荷室 床下デッキボード内（※ガソリン仕様と異なり後方配置）",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（後席座面下カバー内）",
+        key: "パワースイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧電池：後部座席の座面下に搭載\n・後席フロア床下のオレンジ配線切断厳禁",
+        other: "・トヨタ ライズHV / スバル レックスHV共通（e-SMART HYBRID）",
+        pins: [P("12V",90,220,"12V電池：荷室床下"), P("HV",76,170,"高電圧電池：後席座面下")]
       },
+      {
+        id: "daihatsu_kei", maker: "ダイハツ", cat: "純ガソリン確認",
+        name: "タント / ムーヴ / キャンバス（HV設定なし）", years: "全世代 / LA650S・LA850S・LA150S等",
+        codes: ["LA650S","LA660S","LA600S","LA610S","LA850S","LA860S","LA150S","LA160S"], waitSec: 60,
+        bat: "エンジンルーム内（通常の鉛12Vバッテリーのみ）",
+        plugTag: "非搭載", plugWarn: false,
+        plug: "純ガソリン車のため高電圧電池・サービスプラグなし",
+        key: "エンジンスイッチOFF → スマートキーを5m以上離隔",
+        caution: "・高電圧配線および座席下リチウム電池なし\n・ピラー内SRSインフレーターに注意",
+        other: "・アトレー/ハイゼットの一部商用EV仕様のみ床下電池有無を確認",
+        pins: [P("12V",58,48,"12V電池：エンジンルーム内"), P("SRS",38,132,"SRS：ピラー内インフレーター注意")]
+      },
+
+      // スバル
       {
         id: "subaru_eboxer", maker: "スバル", cat: "HV",
-        name: "フォレスター / クロストレック / XV / インプレッサ", years: "2018年〜 / SKE・GUD/GUE・GTE・GPE",
-        kw: "ふぉれすたー くろすとれっく いんぷれっさ XV e-BOXER S:HEV ストロングハイブリッド", waitSec: 90,
-        battery12v: "【2個搭載注意】e-BOXERはエンジンルーム左右に12V鉛バッテリーが2個搭載（新型S:HEVは荷室配置も確認）",
-        subCutoff: "スイッチOFF後、エンジンルーム左右にある【2個両方の12Vバッテリー】マイナス端子を必ず離脱（片方のみでは電源残存）",
-        caution: "高電圧リチウムイオン電池はラゲッジルーム床下に搭載。追突事故時は荷室床下の変形・発熱に注意。",
-        plugNote: "【原則操作非推奨】ラゲッジ床下カバー内。両方の12V遮断を最優先。",
-        pins: [P("12V",48,48,"【12V電池①（左）】エンジンルーム助手席側。両方外すこと。"), P("12V",132,48,"【12V電池②（右）】エンジンルーム運転席側。両方外すこと。"), P("HV",90,210,"【高電圧バッテリー】ラゲッジルーム床下。")]
+        name: "フォレスター / クロストレック / XV / インプレッサ", years: "2018年〜 / SKE・GUD/GUE・GTE・SLG",
+        codes: ["SKE","SLG","GUD","GUE","GUF","GTE","GPE","GT7"], waitSec: 90,
+        bat: "エンジンルーム左右の【2個両方】の12Vマイナス端子を離脱（※新型S:HEVは荷室配置も確認）",
+        plugTag: "原則不要", plugWarn: false,
+        plug: "通常救助では離脱不要（荷室床下カバー内）",
+        key: "アクセスキーOFF → スマートキーを5m以上離隔",
+        caution: "・e-BOXERは12V電池が左右2個あり、片方のみ離脱では電源が残存する\n・高電圧電池：荷室フロア床下に搭載",
+        other: "・ソルテラ（EV）はトヨタ bZ4Xと同構造（ボンネット内12V1個）",
+        pins: [P("12V",48,48,"12V電池①：エンジンルーム左（両方外す）"), P("12V",132,48,"12V電池②：エンジンルーム右（両方外す）"), P("HV",90,206,"高電圧電池：荷室床下")]
+      },
+
+      // マツダ
+      {
+        id: "mazda_cx60", maker: "マツダ", cat: "PHEV / 48V",
+        name: "CX-60 / CX-80（PHEV・48VマイルドHV）", years: "2022年〜 / KH・KL系",
+        codes: ["KH5S3P","KH3R3P","KH5P","KL3R3P","KL5S3P"], waitSec: 120,
+        bat: "エンジンルーム右奥（フロントガラス手前）のカウルカバー下",
+        plugTag: "操作不要", plugWarn: false,
+        plug: "12Vマイナス端子離脱で対応",
+        key: "パワースイッチOFF → アドバンストキーを5m以上離隔",
+        caution: "・高電圧/48V電池：客室フロア床下に搭載\n・48V仕様でも床下電池パックの切断・穿孔は厳禁",
+        other: "・カウルカバー開放が困難な場合はエンジンルーム内ヒューズBOXで遮断",
+        pins: [P("12V",62,68,"12V電池：エンジンルーム奥カウルカバー下"), P("HV",90,146,"PHEV/48V電池：客室フロア床下")]
       },
       {
-        id: "mazda_cx60", maker: "マツダ", cat: "HV/PHEV",
-        name: "CX-60 / CX-80（PHEV / 48VマイルドHV）", years: "2022年〜 / KH5S3P・KH3R3P・KL系",
-        kw: "CX60 CX80 まづだ ディーゼルハイブリッド PHEV", waitSec: 120,
-        battery12v: "エンジンルーム後端（フロントガラス手前）のカウルグリルカバー下に格納",
-        subCutoff: "スイッチOFF ＋ カウルカバーを外して12Vマイナス端子離脱（困難な場合はエンジンルーム内ヒューズBOXで遮断）",
-        caution: "PHEVは355V大容量電池、Mハイブリッドは48V電池をフロア床下に搭載。48V仕様でも床下電池パックの切断は厳禁。",
-        plugNote: "サービスプラグ操作不要（12V遮断で対応）。",
-        pins: [P("12V",62,68,"【12V補機バッテリー】エンジンルーム奥のカウルカバー下。"), P("HV",90,146,"【PHEV/48Vバッテリー】客室フロア床下に搭載。")]
+        id: "mazda_mx30", maker: "マツダ", cat: "EV / HV",
+        name: "MX-30（EV / Rotary-EV）/ MAZDA3・CX-30", years: "2019年〜 / DR・BP・DM系",
+        codes: ["DRH3P","DREJ3P","DR8V3P","BPEP","BPFP","DMEP","DMFP"], waitSec: 120,
+        bat: "エンジン／モータールーム（ボンネット）内",
+        plugTag: "操作不要", plugWarn: false,
+        plug: "12Vマイナス端子離脱で対応",
+        key: "パワースイッチOFF → アドバンストキーを5m以上離隔",
+        caution: "・MX-30 EV/Rotary-EVは客室床下に大容量高電圧電池を搭載",
+        other: "・MX-30の観音開きドアは前ドアを先に開けないと後ドアが開かない構造",
+        pins: [P("12V",56,48,"12V電池：ボンネット内"), P("HV",90,148,"高電圧電池：フロア床下")]
       },
+
+      // 海外EV
       {
-        id: "mazda_mx30", maker: "マツダ", cat: "EV",
-        name: "MX-30（EV / Rotary-EV）/ MAZDA3・CX-30", years: "2019年〜 / DRH3P・DREJ3P・BP・DM",
-        kw: "MX30 ロータリーEV MAZDA3 CX30 フレア", waitSec: 120,
-        battery12v: "エンジン／モータールーム（ボンネット）内",
-        subCutoff: "スイッチOFF ＋ ボンネット内の12Vマイナス端子離脱",
-        caution: "MX-30（EV / Rotary-EV）は客室床下に大容量高電圧電池を搭載。観音開きドアは前ドア開放後に後ドアが開く構造。",
-        plugNote: "通常救助は12V遮断で対応。",
-        pins: [P("12V",56,48,"【12V補機バッテリー】ボンネット内。"), P("HV",90,148,"【高電圧バッテリー】フロア床下に搭載。")]
-      },
-      {
-        id: "tesla_3_y", maker: "海外EV", cat: "EV",
+        id: "tesla", maker: "海外EV", cat: "EV",
         name: "テスラ モデル3 / モデルY（Model S/X共通）", years: "2019年〜 / 3L・YL系",
-        kw: "てすら tesla model3 modely モデルS モデルX 輸入EV", waitSec: 120,
-        battery12v: "フロントトランク（フランク）奥のカウルカバー下",
-        subCutoff: "フランク内助手席側にあるオレンジタグ付き【ファーストレスポンダー・カットループ】を2箇所切断して端部を除去",
-        caution: "電欠でフランク開扉不能時はフロントバンパー牽引フックカバー内のリード線に外部12V給電で解錠可。床面全体が高電圧電池。",
-        plugNote: "サービスプラグ非搭載（カットループ2箇所切断が公式遮断手順）。",
-        pins: [P("LOOP",55,58,"【カットループ】フランク内。再接触防止のため必ず2箇所切断して間を除去。"), P("12V",118,52,"【低電圧バッテリー】フランク奥カバー下。"), P("HV",90,145,"【大容量EVバッテリー】ホイールベース間の床下全面。")]
+        codes: ["3L13","3L23","YL13","YL23"], waitSec: 120,
+        bat: "フロントトランク（フランク）奥のカウルカバー下",
+        plugTag: "カットループ切断", plugWarn: true,
+        plug: "サービスプラグ非搭載。フランク内助手席側の【オレンジタグ付きカットループ】を2箇所切断して間を除去（高電圧・低電圧を同時遮断）",
+        key: "カードキー／スマホキーを車体から5m以上離隔",
+        caution: "・ホイールベース間の床下全面が大容量EV電池\n・サイドシル深部切断・床下ジャッキ突き上げ厳禁",
+        other: "・電欠でフランク開扉不能時：前バンパー牽引フックカバー内のリード線へ外部12V給電で開錠",
+        pins: [P("LOOP",55,58,"カットループ：フランク内（2箇所切断して除去）"), P("12V",118,52,"低電圧電池：フランク奥カバー下"), P("HV",90,145,"EV電池：床下全面")]
       },
       {
-        id: "byd_hyundai", maker: "海外EV", cat: "EV",
-        name: "BYD（ATTO 3 / ドルフィン / シール）/ 輸入EV各車", years: "2022年〜 / ヒョンデ・ベンツEQ・BMW i・VW・ボルボ",
-        kw: "びーわいでぃー あっとすりー どるふぃん しーる アイオニック5 コナ ベンツEQ BMW i アウディe-tron ボルボEX30 ID.4", waitSec: 120,
-        battery12v: "フロントボンネット内（一部車種は後席下／荷室配置あり。ボンネット内または荷室右側の遮断ループ有無を確認）",
-        subCutoff: "電源OFF ＋ 12Vマイナス端子離脱、または黄色／オレンジタグ付き高電圧遮断ループ・コネクタの切断／抜去",
-        caution: "床下全面に大型駆動用バッテリーを搭載。サイドシル深部へのカッター進入および床下突き上げ厳禁。",
-        plugNote: "サービスプラグ操作不要。低電圧遮断またはレスキューループで対応。",
-        pins: [P("12V",58,48,"【12V電池／遮断ループ】フロントボンネット内（タグ付きループ有無を確認）。"), P("HV",90,146,"【大容量EVバッテリー】フロア床下全面に搭載。")]
+        id: "byd_import", maker: "海外EV", cat: "EV",
+        name: "BYD（ATTO 3/ドルフィン/シール）/ 欧州EV各車", years: "2022年〜 / BYD・ヒョンデ・ベンツEQ・BMW i等",
+        codes: ["SC2E","SC3E"], waitSec: 120,
+        bat: "フロントボンネット内（※一部車種は後席下・荷室配置あり）",
+        plugTag: "ループ確認", plugWarn: true,
+        plug: "プラグ操作不要。ボンネット内または荷室右側に黄色／オレンジタグの緊急カットループがある車種は指定位置を切断・抜去",
+        key: "スタートボタンOFF → スマートキーを5m以上離隔",
+        caution: "・フロア床下全面に大型駆動用バッテリー搭載\n・床下およびサイドシル内側の切断厳禁",
+        other: "・外部充電中の場合は必ず充電プラグを先に抜去",
+        pins: [P("12V",58,48,"12V電池／遮断ループ：フロントボンネット内"), P("HV",90,146,"EV電池：フロア床下全面")]
       },
+
+      // 商用トラック
       {
-        id: "commercial_truck", maker: "商用トラック", cat: "商用",
-        name: "日野デュトロHV・ZEV / いすゞエルフHV・EV / eキャンター", years: "全世代 / 小型商用HV・EVトラック全般",
-        kw: "でゅとろ えるふ きゃんたー トラック ダイナHV トヨエースHV 24V 商用車 バス", waitSec: 180,
-        battery12v: "キャブ後方・車体フレーム側面に搭載された【24V補機バッテリー（12V×2個直列）】",
-        subCutoff: "キースイッチOFF後、フレーム側面の24Vバッテリーケースを開けマイナス端子（アース）を離脱",
-        caution: "キャブ後方〜荷台下の左右フレーム側面に高電圧バッテリー箱と太いオレンジ配線が露出配置。足場利用・バール接触厳禁。",
-        plugNote: "高電圧ボックスには触れず、24V補機バッテリーマイナス遮断で対応。",
-        pins: [P("24V",36,126,"【24V補機バッテリー】キャブ後方フレーム側面（12V×2個）。マイナス端子離脱。"), P("HV",144,140,"【フレーム横HV/EV電池箱】フレーム側面に露出搭載。踏みつけ・工具接触厳禁。")]
+        id: "truck_hv_ev", maker: "商用トラック", cat: "商用HV / EV",
+        name: "日野デュトロHV・ZEV / いすゞエルフ / eキャンター", years: "全世代 / 小型商用HV・EVトラック",
+        codes: ["XKU","XKC","TKG","2SG"], waitSec: 180,
+        bat: "キャブ後方・車体フレーム側面の【24V補機バッテリー（12V×2個）】マイナス端子離脱",
+        plugTag: "触れない", plugWarn: false,
+        plug: "フレーム横の高電圧ボックスは開放厳禁。24Vマイナス端子離脱で対応",
+        key: "キースイッチ（スタートスイッチ）OFF → キーを5m以上離隔",
+        caution: "・キャブ後方フレーム側面に大型高電圧電池箱とオレンジ配線が露出\n・救出時に電池箱を足場にしたりバールを掛けたりしない",
+        other: "・トヨタ ダイナHV / トヨエースHVも同構造",
+        pins: [P("24V",36,126,"24V補機電池：キャブ後方フレーム側面"), P("HV",144,140,"HV/EV電池箱：フレーム側面に露出（足場厳禁）")]
       }
     ];
 
-    const MAKERS = ["すべて", "トヨタ/LEXUS", "ホンダ", "日産", "三菱", "スズキ", "ダイハツ", "スバル", "マツダ", "海外EV", "商用トラック"];
-    const CATS = ["すべて", "HV", "PHEV", "EV", "マイルドHV", "FCEV", "商用"];
-
-    let selectedMaker = "すべて";
-    let selectedCat = "すべて";
+    let currentMaker = "";
     let currentCar = null;
     let activePin = 0;
     let timerId = null;
     let remainSec = 0;
+    let qrStream = null;
+    let qrLoopId = null;
 
     const $ = id => document.getElementById(id);
 
-    // 文字サイズ拡大ボタン
+    // 画面切り替えヘルパー（ラグなし即時切替）
+    function showScreen(screenId) {
+      stopQrCamera();
+      stopTimer();
+      ["viewMakers", "viewQr", "viewCars", "viewDetail", "viewPrinciples"].forEach(id => {
+        $(id).classList.toggle("hidden", id !== screenId);
+      });
+      const isTab1 = screenId === "viewPrinciples";
+      document.querySelectorAll(".gnav-btn").forEach((b, i) => b.classList.toggle("active", (i === 1) === isTab1));
+      window.scrollTo(0, 0);
+    }
+
+    // 文字サイズ・暗所切替
     $("fontBtn").addEventListener("click", () => {
-      const isLarge = document.documentElement.classList.toggle("font-large");
-      $("fontBtn").classList.toggle("active", isLarge);
-      $("fontBtn").textContent = isLarge ? "文字：標準" : "文字：大";
+      const lg = document.documentElement.classList.toggle("font-large");
+      $("fontBtn").classList.toggle("active", lg);
+      $("fontBtn").textContent = lg ? "文字：標準" : "文字：大";
     });
-
-    // 明暗切替ボタン
     $("themeBtn").addEventListener("click", () => {
-      const isDark = document.body.classList.toggle("dark");
-      $("themeBtn").classList.toggle("active", isDark);
-      $("themeBtn").textContent = isDark ? "明所" : "暗所";
+      const dk = document.body.classList.toggle("dark");
+      $("themeBtn").classList.toggle("active", dk);
+      $("themeBtn").textContent = dk ? "明所" : "暗所";
     });
 
-    // グローバルナビ切替
+    // ヘッダー・タブ遷移
+    $("homeLogo").addEventListener("click", () => showScreen("viewMakers"));
     $("mainNav").addEventListener("click", e => {
       const btn = e.target.closest(".gnav-btn");
       if (!btn) return;
-      const idx = Number(btn.dataset.tab);
-      document.querySelectorAll(".gnav-btn").forEach(b => b.classList.toggle("active", b === btn));
-      $("viewList").classList.toggle("hidden", idx !== 0);
-      $("viewDetail").classList.add("hidden");
-      $("viewPrinciples").classList.toggle("hidden", idx !== 1);
-      $("viewDocs").classList.toggle("hidden", idx !== 2);
-      stopTimer();
+      showScreen(btn.dataset.tab === "1" ? "viewPrinciples" : "viewMakers");
     });
 
-    function renderFilters() {
-      $("makerBar").innerHTML = MAKERS.map(m =>
-        `<button type="button" class="gov-chip ${m === selectedMaker ? "active" : ""}" data-maker="${m}">${m}</button>`
-      ).join("");
-      $("catBar").innerHTML = CATS.map(c =>
-        `<button type="button" class="gov-chip ${c === selectedCat ? "active" : ""}" data-cat="${c}">${c}</button>`
-      ).join("");
+    // STEP 1: メーカー一覧描画
+    function renderMakers() {
+      $("makerGrid").innerHTML = MAKERS.map(m => {
+        const cnt = VEHICLES.filter(v => v.maker === m).length;
+        return `
+          <button type="button" class="maker-card" data-maker="${m}">
+            <div>
+              <div class="maker-name">${m}</div>
+              <div class="maker-count">${cnt} 系統収録</div>
+            </div>
+            <span style="font-weight:800; color:var(--muted);">›</span>
+          </button>
+        `;
+      }).join("");
     }
 
-    $("makerBar").addEventListener("click", e => {
-      const b = e.target.closest("[data-maker]");
-      if (!b) return;
-      selectedMaker = b.dataset.maker;
-      renderFilters();
-      renderList();
+    $("makerGrid").addEventListener("click", e => {
+      const card = e.target.closest("[data-maker]");
+      if (!card) return;
+      openMakerCars(card.dataset.maker);
     });
 
-    $("catBar").addEventListener("click", e => {
-      const b = e.target.closest("[data-cat]");
-      if (!b) return;
-      selectedCat = b.dataset.cat;
-      renderFilters();
-      renderList();
-    });
-
-    $("searchInput").addEventListener("input", renderList);
-    $("resetBtn").addEventListener("click", () => {
-      $("searchInput").value = "";
-      selectedMaker = "すべて";
-      selectedCat = "すべて";
-      renderFilters();
-      renderList();
-    });
-
-    function renderList() {
-      const q = $("searchInput").value.trim().toLowerCase();
-      const list = VEHICLES.filter(v => {
-        const mOk = selectedMaker === "すべて" || v.maker === selectedMaker;
-        const cOk = selectedCat === "すべて" || v.cat.includes(selectedCat);
-        const hay = `${v.maker} ${v.name} ${v.years} ${v.kw} ${v.cat}`.toLowerCase();
-        return mOk && cOk && (!q || hay.includes(q));
-      });
-      $("countText").textContent = `該当件数：${list.length} 系統（全${VEHICLES.length}系統・約85車種）`;
-      $("carList").innerHTML = list.length ? list.map(v => `
-        <button type="button" class="manual-item" data-id="${v.id}">
+    // STEP 2: 車種一覧描画
+    function openMakerCars(maker) {
+      currentMaker = maker;
+      $("selectedMakerTitle").textContent = `2. 車種を選択（${maker}）`;
+      const list = VEHICLES.filter(v => v.maker === maker);
+      $("carSelectList").innerHTML = list.map(v => `
+        <button type="button" class="car-select-btn" data-id="${v.id}">
           <div>
-            <div class="item-maker">${v.maker}</div>
-            <div class="item-name">${v.name}</div>
-            <div class="item-years">${v.years}</div>
+            <div class="c-title">${v.name}</div>
+            <div class="c-years">${v.years}</div>
           </div>
-          <div class="item-right">
-            <span class="cat-badge" data-c="${v.cat}">${v.cat}</span>
-            <span class="arrow-mark">›</span>
-          </div>
+          <span class="cat-tag">${v.cat}</span>
         </button>
-      `).join("") : `<div style="padding:16px;font-size:0.88rem;color:var(--muted);">該当する車両が見つかりません。上部の「不明車・基本原則」タブをご確認ください。</div>`;
+      `).join("");
+      showScreen("viewCars");
     }
 
-    $("carList").addEventListener("click", e => {
-      const row = e.target.closest("[data-id]");
-      if (!row) return;
-      openDetail(row.dataset.id);
+    $("backToMakersBtn").addEventListener("click", () => showScreen("viewMakers"));
+    $("carSelectList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-id]");
+      if (!btn) return;
+      openCarDetail(btn.dataset.id);
     });
 
-    $("backBtn").addEventListener("click", () => {
-      stopTimer();
-      $("viewDetail").classList.add("hidden");
-      $("viewList").classList.remove("hidden");
+    // STEP 3: 詳細シート表示
+    $("backToCarsBtn").addEventListener("click", () => {
+      if (currentMaker) openMakerCars(currentMaker);
+      else showScreen("viewMakers");
     });
+    $("topFromDetailBtn").addEventListener("click", () => showScreen("viewMakers"));
 
-    function openDetail(id) {
+    function openCarDetail(id) {
       const car = VEHICLES.find(v => v.id === id);
       if (!car) return;
       currentCar = car;
+      currentMaker = car.maker;
       activePin = 0;
-      stopTimer();
 
-      $("dBreadcrumb").textContent = `トップ > 車種別検索 > ${car.maker} > ${car.name}`;
-      $("dTitle").textContent = car.name;
-      $("dMaker").textContent = car.maker;
-      $("dYears").textContent = car.years;
+      $("dName").textContent = car.name;
+      $("dMeta").textContent = `${car.maker} ｜ ${car.years}`;
       $("dCat").textContent = car.cat;
-      $("dWaitText").textContent = `遮断後 約${car.waitSec}秒`;
-      $("d12v").textContent = `補機バッテリー位置：${car.battery12v}`;
-      $("dSub").textContent = car.subCutoff;
+      $("dBat").textContent = car.bat;
+
+      const pb = $("dPlugBadge");
+      pb.textContent = car.plugTag;
+      pb.className = "status-chip " + (car.plugWarn ? "act" : "no");
+      $("dPlug").textContent = car.plug;
+
+      $("dKey").textContent = car.key;
       $("dCaution").textContent = car.caution;
-      $("dPlug").textContent = car.plugNote;
-      $("plugDetails").open = false;
+      $("dOther").textContent = `${car.other}\n・登録型式例：${car.codes.slice(0, 6).join(" / ")}`;
 
       remainSec = car.waitSec;
-      $("dTimerHeading").textContent = `4. 遮断後の放電待機タイマー（目安 ${car.waitSec}秒）`;
+      $("dWaitLabel").textContent = `放電待機目安（${car.waitSec}秒）`;
       $("timerDisp").textContent = fmt(car.waitSec);
       $("timerStartBtn").textContent = "計測開始";
       $("timerStartBtn").classList.remove("done");
 
       drawChassis(car);
-      updatePinSelection();
-
-      $("viewList").classList.add("hidden");
-      $("viewDetail").classList.remove("hidden");
-      window.scrollTo(0, 0);
+      updatePinUI();
+      showScreen("viewDetail");
     }
 
     function drawChassis(car) {
       const pinsHtml = car.pins.map((p, i) => `
         <g class="pin-g ${i === 0 ? "active" : ""}" data-pin="${i}">
-          <circle class="pin-focus" cx="${p.x}" cy="${p.y}" r="21" fill="none" stroke="#0f2c59" stroke-width="3"/>
-          <circle cx="${p.x}" cy="${p.y}" r="14.5" fill="${p.color}" stroke="#ffffff" stroke-width="2"/>
-          <text x="${p.x}" y="${p.y + 3.5}" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">${p.label}</text>
+          <circle class="pin-ring" cx="${p.x}" cy="${p.y}" r="22" fill="none" stroke="#0f2c59" stroke-width="3.5"/>
+          <circle cx="${p.x}" cy="${p.y}" r="15" fill="${p.color}" stroke="#ffffff" stroke-width="2"/>
+          <text x="${p.x}" y="${p.y + 3.5}" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800">${p.label}</text>
         </g>
       `).join("");
 
       $("chassisSvg").innerHTML = `
-        <text x="90" y="14" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="800">▲ 車両前方</text>
-        <rect x="24" y="46" width="8" height="34" rx="2" fill="var(--car-stroke)"/>
-        <rect x="148" y="46" width="8" height="34" rx="2" fill="var(--car-stroke)"/>
-        <rect x="24" y="186" width="8" height="34" rx="2" fill="var(--car-stroke)"/>
-        <rect x="148" y="186" width="8" height="34" rx="2" fill="var(--car-stroke)"/>
-        <rect x="32" y="22" width="116" height="226" rx="20" fill="var(--car-fill)" stroke="var(--car-stroke)" stroke-width="2.2"/>
-        <path d="M 42 74 L 138 74 L 130 104 L 50 104 Z" fill="var(--card)" stroke="var(--car-stroke)" stroke-width="1.4"/>
-        <rect x="50" y="104" width="80" height="92" fill="none" stroke="var(--car-stroke)" stroke-width="1.1" stroke-dasharray="4 3"/>
-        <path d="M 48 196 L 132 196 L 138 218 L 42 218 Z" fill="var(--card)" stroke="var(--car-stroke)" stroke-width="1.4"/>
-        <text x="13" y="138" text-anchor="middle" fill="var(--muted)" font-size="9" font-weight="800" transform="rotate(-90 13 138)">助手席側（左）</text>
-        <text x="167" y="138" text-anchor="middle" fill="var(--muted)" font-size="9" font-weight="800" transform="rotate(90 167 138)">運転席側（右）</text>
+        <text x="90" y="15" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="800">▲ 前</text>
+        <rect x="26" y="44" width="7" height="32" rx="2" fill="var(--car-stroke)"/>
+        <rect x="147" y="44" width="7" height="32" rx="2" fill="var(--car-stroke)"/>
+        <rect x="26" y="182" width="7" height="32" rx="2" fill="var(--car-stroke)"/>
+        <rect x="147" y="182" width="7" height="32" rx="2" fill="var(--car-stroke)"/>
+        <rect x="33" y="22" width="114" height="222" rx="20" fill="var(--car-fill)" stroke="var(--car-stroke)" stroke-width="2.2"/>
+        <path d="M 43 72 L 137 72 L 129 100 L 51 100 Z" fill="var(--card)" stroke="var(--car-stroke)" stroke-width="1.4"/>
+        <path d="M 48 192 L 132 192 L 138 214 L 42 214 Z" fill="var(--card)" stroke="var(--car-stroke)" stroke-width="1.4"/>
+        <text x="14" y="136" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="800" transform="rotate(-90 14 136)">左</text>
+        <text x="166" y="136" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="800" transform="rotate(90 166 136)">右</text>
         ${pinsHtml}
       `;
 
       $("pinTabs").innerHTML = car.pins.map((p, i) =>
-        `<button type="button" class="legend-btn ${i === 0 ? "active" : ""}" data-pin="${i}">${p.label} の位置</button>`
+        `<button type="button" class="map-btn ${i === 0 ? "active" : ""}" data-pin="${i}">${p.label}</button>`
       ).join("");
     }
 
-    function updatePinSelection() {
+    function updatePinUI() {
       if (!currentCar) return;
       const p = currentCar.pins[activePin] || currentCar.pins[0];
       $("pinDesc").textContent = p.desc;
-      $("pinDesc").style.borderTopColor = p.color;
+      $("pinDesc").style.borderLeftColor = p.color;
       document.querySelectorAll("#chassisSvg .pin-g").forEach((el, i) => el.classList.toggle("active", i === activePin));
-      document.querySelectorAll("#pinTabs .legend-btn").forEach((el, i) => el.classList.toggle("active", i === activePin));
+      document.querySelectorAll("#pinTabs .map-btn").forEach((el, i) => el.classList.toggle("active", i === activePin));
     }
 
     $("chassisSvg").addEventListener("click", e => {
-      const node = e.target.closest("[data-pin]");
-      if (!node) return;
-      activePin = Number(node.dataset.pin);
-      updatePinSelection();
+      const g = e.target.closest("[data-pin]");
+      if (!g) return;
+      activePin = Number(g.dataset.pin);
+      updatePinUI();
     });
-
     $("pinTabs").addEventListener("click", e => {
-      const tab = e.target.closest("[data-pin]");
-      if (!tab) return;
-      activePin = Number(tab.dataset.pin);
-      updatePinSelection();
+      const b = e.target.closest("[data-pin]");
+      if (!b) return;
+      activePin = Number(b.dataset.pin);
+      updatePinUI();
     });
 
+    // タイマー機能
     function fmt(s) {
       return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
     }
-
     function stopTimer() {
       if (timerId) clearInterval(timerId);
       timerId = null;
     }
-
     $("timerStartBtn").addEventListener("click", () => {
       if (!currentCar) return;
       if (timerId) {
         stopTimer();
-        $("timerStartBtn").textContent = "計測再開";
+        $("timerStartBtn").textContent = "再開";
         return;
       }
       if (remainSec <= 0) remainSec = currentCar.waitSec;
@@ -1430,10 +1241,10 @@
           stopTimer();
           $("timerStartBtn").textContent = "待機完了";
           $("timerStartBtn").classList.add("done");
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
         }
       }, 1000);
     });
-
     $("timerResetBtn").addEventListener("click", () => {
       if (!currentCar) return;
       stopTimer();
@@ -1443,18 +1254,128 @@
       $("timerStartBtn").classList.remove("done");
     });
 
-    $("genBtn").addEventListener("click", () => {
-      const m = $("fMaker").value || "トヨタ/LEXUS";
-      const n = $("fName").value || "新規車両";
-      const k = $("fKw").value || "";
-      const c = $("fCat").value || "HV";
-      const b = $("f12v").value || "エンジンルーム内";
-      const h = $("fHv").value || "床下高電圧配線切断厳禁。";
-      const id = "v_" + Date.now().toString().slice(-4);
-      $("codeOut").value = `      {\n        id: "${id}", maker: "${m}", cat: "${c}",\n        name: "${n}", years: "現行",\n        kw: "${k}", waitSec: 90,\n        battery12v: "${b}",\n        subCutoff: "起動スイッチOFF ＋ 12Vマイナス端子離脱",\n        caution: "${h}",\n        plugNote: "【原則操作非推奨】12V遮断で対応。",\n        pins: [P("12V",58,48,"【12V補機バッテリー】${b}"), P("HV",90,155,"【高電圧注意】${h}")]\n      },`;
+    // =====================================================
+    // 車検証QRコード読み取り・型式マッチング機能
+    // =====================================================
+    function matchVehicleByQrText(raw) {
+      if (!raw) return null;
+      // 全角英数を半角大文字へ正規化
+      const norm = raw.replace(/[Ａ-Ｚａ-ｚ０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).toUpperCase().trim();
+      // スラッシュやハイフン等で分割（例: "2/6AA-ZVW60/..." -> ["2", "6AA", "ZVW60", ...]）
+      const tokens = norm.split(/[\/\s,;:\-]+/).filter(Boolean);
+
+      // コード長が長い順（より具体的な型式順）に照合
+      const pairs = [];
+      VEHICLES.forEach(v => v.codes.forEach(code => pairs.push({ code, car: v })));
+      pairs.sort((a, b) => b.code.length - a.code.length);
+
+      for (const { code, car } of pairs) {
+        if (tokens.some(t => t.startsWith(code)) || norm === code) {
+          return car;
+        }
+      }
+      return null;
+    }
+
+    $("openQrBtn").addEventListener("click", startQrCamera);
+    $("closeQrBtn").addEventListener("click", () => showScreen("viewMakers"));
+
+    $("manualCodeBtn").addEventListener("click", () => {
+      const val = $("manualCodeInput").value;
+      const hit = matchVehicleByQrText(val);
+      if (hit) {
+        openCarDetail(hit.id);
+      } else {
+        $("qrStatus").textContent = `「${val || "未入力"}」に一致する収録型式が見つかりません。メーカー選択または不明時原則をご確認ください。`;
+      }
     });
 
-    // iOSホーム画面用アイコン自動生成（望月式エンブレム）
+    async function startQrCamera() {
+      showScreen("viewQr");
+      const statusEl = $("qrStatus");
+      const video = $("qrVideo");
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = "カメラを起動できません。GitHub Pagesの公開URL（https://〜）から開いているか確認してください。";
+        return;
+      }
+
+      try {
+        qrStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        video.srcObject = qrStream;
+        await video.play();
+        statusEl.textContent = "車検証のQRコードを黄色い枠内に映してください...";
+
+        let detector = null;
+        if ("BarcodeDetector" in window) {
+          try {
+            const formats = await BarcodeDetector.getSupportedFormats();
+            if (formats.includes("qr_code")) detector = new BarcodeDetector({ formats: ["qr_code"] });
+          } catch (e) {}
+        }
+
+        const canvas = $("qrCanvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        let lastScan = 0;
+
+        const scanFrame = async (now) => {
+          if (!qrStream) return;
+          if (now - lastScan > 160 && video.readyState >= video.HAVE_ENOUGH_DATA) {
+            lastScan = now;
+            let rawText = "";
+
+            if (detector) {
+              try {
+                const codes = await detector.detect(video);
+                if (codes.length > 0) rawText = codes[0].rawValue;
+              } catch (e) {}
+            } else if (window.jsQR) {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const res = window.jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+              if (res && res.data) rawText = res.data;
+            } else {
+              statusEl.textContent = "QR解析プログラムを読み込み中です。数秒待つか下の型式欄をご利用ください。";
+            }
+
+            if (rawText) {
+              const matched = matchVehicleByQrText(rawText);
+              if (matched) {
+                if (navigator.vibrate) navigator.vibrate(100);
+                openCarDetail(matched.id);
+                return;
+              } else if (/^[0-9\/\-]+$/.test(rawText.trim())) {
+                statusEl.textContent = "数字のみのQRを読み取りました。隣にある別のQRコード（型式・車台番号側）を映してください。";
+              } else {
+                statusEl.textContent = `読取値「${rawText.slice(0, 28)}」：該当型式が未登録です。メーカー選択または不明時原則を参照してください。`;
+              }
+            }
+          }
+          qrLoopId = requestAnimationFrame(scanFrame);
+        };
+        qrLoopId = requestAnimationFrame(scanFrame);
+      } catch (err) {
+        statusEl.textContent = "カメラの使用が許可されていないか利用できません。ブラウザのカメラ許可設定をご確認ください。";
+      }
+    }
+
+    function stopQrCamera() {
+      if (qrLoopId) cancelAnimationFrame(qrLoopId);
+      qrLoopId = null;
+      if (qrStream) {
+        qrStream.getTracks().forEach(t => t.stop());
+        qrStream = null;
+      }
+      const v = $("qrVideo");
+      if (v) v.srcObject = null;
+    }
+
+    // iOSホーム画面アイコン生成
     (function() {
       const c = document.createElement("canvas");
       c.width = 180; c.height = 180;
@@ -1486,8 +1407,7 @@
       });
     }
 
-    renderFilters();
-    renderList();
+    renderMakers();
   </script>
 </body>
 </html>
