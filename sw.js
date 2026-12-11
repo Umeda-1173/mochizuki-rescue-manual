@@ -1,14 +1,18 @@
-const CACHE_NAME = "mochizuki-rescue-v3";
+const CACHE_NAME = "mochizuki-rescue-v4";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.svg"
 ];
+const CDN_QR = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js";
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async cache => {
+      await cache.addAll(ASSETS);
+      try { await cache.add(CDN_QR); } catch (e) {}
+    })
   );
   self.skipWaiting();
 });
@@ -27,7 +31,7 @@ self.addEventListener("fetch", event => {
   event.respondWith(
     caches.match(event.request).then(cached => {
       const networkFetch = fetch(event.request).then(response => {
-        if (response && response.status === 200 && response.type === "basic") {
+        if (response && response.status === 200 && (response.type === "basic" || response.type === "cors")) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         }
