@@ -1,4 +1,4 @@
-const CACHE_NAME = "mochizuki-rescue-v5";
+const CACHE_NAME = "mochizuki-rescue-v5.1";
 const ASSETS = [
   "./",
   "./index.html",
@@ -26,10 +26,16 @@ self.addEventListener("activate", event => {
   self.clients.claim();
 });
 
+self.addEventListener("message", event => {
+  if (event.data === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request).then(cached => {
+    caches.match(event.request, { ignoreSearch: true }).then(cached => {
       const networkFetch = fetch(event.request).then(response => {
         if (response && response.status === 200 && (response.type === "basic" || response.type === "cors")) {
           const clone = response.clone();
