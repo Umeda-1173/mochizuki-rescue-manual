@@ -398,6 +398,64 @@
       background: var(--sub-bg); border-top: 1px solid var(--border-strong);
       padding: 12px 12px 24px; font-size: 0.72rem; color: var(--muted);
     }
+    /* 更新ボタン・自動更新通知バー */
+    .update-banner {
+      background: #fef08a;
+      color: #111827;
+      border-bottom: 2px solid #ca8a04;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .update-banner button {
+      background: #0f2c59;
+      color: #ffffff;
+      border: none;
+      border-radius: 3px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .footer-update-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .ver-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .update-check-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .update-check-btn:active {
+      background: var(--sub-bg);
+    }
+    .update-msg {
+      width: 100%;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--navy-accent);
+    }
   </style>
 </head>
 <body>
@@ -406,7 +464,10 @@
       <span>消防救助活動支援資料（HV・PHEV・EV・FCEV）</span>
       <span class="offline-pill" id="offlineBadge">ローカル表示</span>
     </div>
-
+<div id="updateBanner" class="update-banner hidden">
+      <span>新しい更新データがあります</span>
+      <button type="button" id="applyUpdateBtn">今すぐ反映</button>
+    </div>
     <header class="site-header">
       <div class="title-group" id="homeLogo">
         <div class="crest" aria-hidden="true">
@@ -606,6 +667,11 @@
     </section>
 
     <footer class="site-footer">
+      <div class="footer-update-row">
+        <span class="ver-label">データ版数：<span id="appVerText">v5</span></span>
+        <button type="button" class="update-check-btn" id="checkUpdateBtn">↻ 最新版をチェックして更新</button>
+        <div id="updateMsg" class="update-msg hidden"></div>
+      </div>
       望月式 次世代交通救助マニュアル（初動確認補助資料）<br>
       ※年式・仕様により搭載位置が異なる場合があります。活動時は各メーカー公式マニュアルを優先してください。
     </footer>
@@ -1396,17 +1462,73 @@
       document.head.appendChild(link);
     })();
 
-    // Service Worker登録
+    // Service Worker登録 ＆ ワンタップ強制更新機能
+    let swReg = null;
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").then(() => {
+      window.addEventListener("load", async () => {
+        try {
+          swReg = await navigator.serviceWorker.register("./sw.js");
           const badge = $("offlineBadge");
           badge.textContent = "圏外利用可";
           badge.classList.add("ready");
-        }).catch(() => {});
+
+          // 待機中の新バージョンがあれば通知バーを表示
+          if (swReg.waiting) $("updateBanner").classList.remove("hidden");
+
+          swReg.addEventListener("updatefound", () => {
+            const newWorker = swReg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                $("updateBanner").classList.remove("hidden");
+              }
+            });
+          });
+        } catch (e) {}
+      });
+
+      // 新しいService Workerに切り替わったら自動で画面を再読込
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
       });
     }
 
+    // 強制キャッシュ更新処理（ボタンを押したとき）
+    async function forceUpdateApp() {
+      const msg = $("updateMsg");
+      msg.classList.remove("hidden");
+
+      if (!navigator.onLine) {
+        msg.textContent = "現在オフライン（圏外）です。電波のある場所で実行してください。";
+        return;
+      }
+
+      msg.textContent = "最新データを確認・取得しています...";
+      try {
+        if (swReg) await swReg.update();
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if (swReg && swReg.waiting) {
+          swReg.waiting.postMessage("SKIP_WAITING");
+        }
+        msg.textContent = "最新版を反映して再起動します...";
+        setTimeout(() => {
+          const url = new URL(window.location.href);
+          url.searchParams.set("u", Date.now());
+          window.location.replace(url.toString());
+        }, 400);
+      } catch (e) {
+        window.location.reload();
+      }
+    }
+
+    $("checkUpdateBtn").addEventListener("click", forceUpdateApp);
+    $("applyUpdateBtn").addEventListener("click", forceUpdateApp);
     renderMakers();
   </script>
 </body>
